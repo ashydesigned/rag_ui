@@ -1,0 +1,105 @@
+import {
+  AlertTriangle,
+  CalendarClock,
+  Check,
+  CreditCard,
+  FileText,
+  Plus,
+  UserRound,
+} from "lucide-react";
+
+import { debtCard, priorityCard } from "@/data/mock-data";
+
+const optIcons = [UserRound, CreditCard, FileText, CalendarClock];
+
+/** The data labels carry their own "+" / "✓" prefix; the icons replace it here. */
+const stripMark = (label: string) => label.replace(/^[+✓]\s*/, "");
+
+interface DebtCardProps {
+  selectedId: string | undefined;
+  onSelect: (optionId: string) => void;
+}
+
+export function DebtClassificationCard({ selectedId, onSelect }: DebtCardProps) {
+  return (
+    <div className="mt-3 rounded-2xl border border-[var(--border-subtle)] overflow-hidden bg-[var(--bg-elevated)]">
+      <div className="flex items-center gap-2.5 p-3.5 border-b border-dashed border-[var(--border-strong)]">
+        <span className="w-9 h-9 rounded-xl bg-[var(--accent-soft)] text-[var(--text-primary)] grid place-items-center shrink-0">
+          <AlertTriangle size={17} />
+        </span>
+        <div className="min-w-0">
+          <p className="text-[13px] font-extrabold">بدهی ۱۰۰ میلیون تومانی</p>
+          <p className="text-[10.5px] text-[var(--text-muted)]">
+            دستهٔ این بدهی را مشخص کن تا برنامهٔ دقیق بسازم
+          </p>
+        </div>
+        <div className="ms-auto shrink-0 text-end">
+          <b className="block text-[16px] font-black num">۱۰۰,۰۰۰,۰۰۰</b>
+          <span className="text-[10px] text-[var(--text-muted)]">تومان</span>
+        </div>
+      </div>
+      <div className="grid grid-cols-2 gap-2 p-3.5 max-sm:grid-cols-1">
+        {debtCard.options.map((option, i) => {
+          const Icon = optIcons[i] ?? UserRound;
+          const selected = selectedId === option.id;
+          return (
+            <button
+              key={option.id}
+              type="button"
+              aria-pressed={selected}
+              disabled={selectedId !== undefined && !selected}
+              onClick={() => onSelect(option.id)}
+              className={`flex items-center gap-2 px-3 py-2.5 rounded-xl text-[12.5px] font-bold border
+              transition-all disabled:pointer-events-none disabled:opacity-45 ${
+                selected
+                  ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text-primary)]"
+                  : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent)]"
+              }`}
+            >
+              <Icon size={15} className="shrink-0" />
+              <span>{option.label}</span>
+              {selected && <Check size={14} className="ms-auto shrink-0" />}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+interface PriorityCardProps {
+  added: boolean;
+  onToggle: () => void;
+}
+
+export function WeeklyPriorityCard({ added, onToggle }: PriorityCardProps) {
+  return (
+    <div className="mt-3 rounded-2xl border border-[var(--border-subtle)] p-4 bg-[var(--bg-elevated)]">
+      <p className="text-[13px] font-extrabold mb-1">{priorityCard.title}</p>
+      <p className="text-[12.5px] text-[var(--text-secondary)] leading-7 num">
+        {priorityCard.body}
+      </p>
+      <button
+        type="button"
+        disabled={added}
+        onClick={onToggle}
+        className={`mt-3 w-full py-2.5 rounded-xl text-[13px] font-bold flex items-center justify-center gap-2 transition-all
+        ${
+          added
+            ? "bg-[var(--accent-soft)] text-[var(--text-primary)] border border-[var(--border-strong)]"
+            : "bg-[var(--accent)] text-[var(--bg-app)] hover:opacity-90"
+        }`}
+      >
+        {added ? (
+          <>
+            <Check size={15} /> {stripMark(priorityCard.addedLabel)}
+          </>
+        ) : (
+          <>
+            <Plus size={15} /> {stripMark(priorityCard.addLabel)}
+          </>
+        )}
+      </button>
+    </div>
+  );
+}

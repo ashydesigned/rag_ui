@@ -1,0 +1,299 @@
+/**
+ * All sample content for the UI shell lives here. Components only read from this file,
+ * so a real backend can later replace these exports without touching the components.
+ */
+
+export type IconKey =
+  | "sparkles"
+  | "dashboard"
+  | "clipboard"
+  | "target"
+  | "graduation"
+  | "debt"
+  | "shield"
+  | "scissors"
+  | "chart";
+
+export interface UserProfile {
+  name: string;
+  plan: string;
+  initials: string;
+}
+
+export interface UsageQuota {
+  percent: number;
+  planName: string;
+  usageLabel: string;
+  remainingLabel: string;
+  remainingValue: string;
+  renewLabel: string;
+  renewDate: string;
+  manageLabel: string;
+}
+
+export interface Folder {
+  id: string;
+  name: string;
+  count: string;
+}
+
+export interface RecentChat {
+  id: string;
+  title: string;
+  meta: string;
+}
+
+export interface NavItem {
+  id: string;
+  label: string;
+  icon: IconKey;
+  badge?: string;
+  children?: { id: string; label: string }[];
+}
+
+export interface TopBarStat {
+  id: "health" | "priority" | "weekly" | "review";
+  label: string;
+  value?: string;
+  sparkline?: number[];
+}
+
+export interface WelcomeStat {
+  id: string;
+  value: string;
+  label: string;
+}
+
+export type CardKind = "debt" | "priority";
+
+export interface AssistantReply {
+  text: string;
+  card?: CardKind;
+}
+
+export interface QuickPrompt {
+  id: string;
+  title: string;
+  description: string;
+  icon: IconKey;
+  prompt: string;
+  reply: AssistantReply;
+}
+
+export interface ChatMessage {
+  id: string;
+  role: "user" | "assistant";
+  text: string;
+  time: string;
+  card?: CardKind;
+}
+
+export const brand = {
+  title: "دستیار هوشمند مالی",
+  newChatLabel: "گفت‌وگوی تازه",
+  foldersLabel: "پوشه‌ها",
+  chatsLabel: "گفت‌وگوهای شما",
+};
+
+export const userProfile: UserProfile = {
+  name: "محمد احمدی",
+  plan: "پلن حرفه‌ای",
+  initials: "م.ا",
+};
+
+export const usageQuota: UsageQuota = {
+  percent: 35,
+  planName: "پلن حرفه‌ای",
+  usageLabel: "مصرف ماهانه",
+  remainingLabel: "سهمیهٔ باقی‌مانده",
+  remainingValue: "۶۵۰ از ۱٬۰۰۰ پیام",
+  renewLabel: "تاریخ تمدید",
+  renewDate: "۱ بهمن ۱۴۰۵",
+  manageLabel: "مدیریت پلن و مصرف",
+};
+
+export const folders: Folder[] = [
+  { id: "f1", name: "بدهی‌ها و وام‌ها", count: "۵" },
+  { id: "f2", name: "پس‌انداز و صندوق اضطراری", count: "۳" },
+  { id: "f3", name: "بودجهٔ خانواده", count: "۴" },
+];
+
+export const recentChats: RecentChat[] = [
+  { id: "c1", title: "برنامهٔ تسویهٔ بدهی ۱۰۰ میلیونی", meta: "۲ ساعت پیش · ۱۴ پیام" },
+  { id: "c2", title: "ساخت صندوق اضطراری سه‌ماهه", meta: "دیروز · ۹ پیام" },
+  { id: "c3", title: "کاهش هزینه‌های ماهانهٔ خانه", meta: "۳ روز پیش · ۲۲ پیام" },
+  { id: "c4", title: "مرور بودجهٔ آذر ماه", meta: "هفتهٔ پیش · ۷ پیام" },
+];
+
+export const navItems: NavItem[] = [
+  { id: "coach", label: "مربی هوشمند", icon: "sparkles", badge: "جدید" },
+  {
+    id: "dashboard",
+    label: "داشبورد مالی من",
+    icon: "dashboard",
+    children: [{ id: "ledger", label: "دفتر ریزتراکنش" }],
+  },
+  {
+    id: "assessments",
+    label: "آزمون‌ها و ارزیابی",
+    icon: "clipboard",
+    children: [
+      { id: "quick-check", label: "سنجش سریع ۹۰ثانیه‌ای" },
+      { id: "health-test", label: "آزمون سلامت مالی" },
+    ],
+  },
+  { id: "action-plan", label: "برنامه اقدام و کاربرگ‌ها", icon: "target" },
+  {
+    id: "courses",
+    label: "دوره‌های آموزشی",
+    icon: "graduation",
+    children: [
+      { id: "literacy", label: "سواد مالی" },
+      { id: "coach-training", label: "تربیت مربی" },
+    ],
+  },
+];
+
+/** Weekly actions are shared between the top bar and the chat's priority card. */
+export const weeklyActions = { done: 2, total: 5 };
+
+export const topBarStats: TopBarStat[] = [
+  { id: "health", label: "سلامت مالی", value: "۷۰", sparkline: [52, 55, 54, 60, 63, 62, 70] },
+  { id: "priority", label: "اولویت فعلی", value: "تکمیل صندوق اضطراری" },
+  { id: "weekly", label: "اقدام‌های هفته" },
+  { id: "review", label: "بررسی وضعیت" },
+];
+
+export const welcome = {
+  headline: "به دستیار هوشمند مالی خوش آمدید",
+  subtitle:
+    "دربارهٔ بدهی، پس‌انداز و هزینه‌هایتان بپرسید تا با هم یک برنامهٔ روشن و قابل‌اجرا بسازیم.",
+  quickStartLabel: "شروع سریع",
+  stats: [
+    { id: "s1", value: "۷۰", label: "امتیاز سلامت مالی" },
+    { id: "s2", value: "۱۲+", label: "گفت‌وگوی موفق" },
+    { id: "s3", value: "۲۸٪", label: "رشد پس‌انداز" },
+  ] satisfies WelcomeStat[],
+};
+
+export const quickPrompts: QuickPrompt[] = [
+  {
+    id: "q-debt",
+    title: "برنامه‌ریزی بدهی",
+    description: "یک مسیر روشن برای تسویهٔ بدهی‌ها بسازید",
+    icon: "debt",
+    prompt: "۱۰۰ میلیون تومان بدهی دارم و می‌خواهم برای تسویه‌اش برنامه بریزم.",
+    reply: {
+      text: "حتماً. برای اینکه برنامهٔ دقیق‌تری پیشنهاد بدهم، اول باید نوع این بدهی را بدانم.",
+      card: "debt",
+    },
+  },
+  {
+    id: "q-emergency",
+    title: "صندوق اضطراری",
+    description: "پشتوانه‌ای برای سه تا شش ماه هزینه",
+    icon: "shield",
+    prompt: "چطور صندوق اضطراری‌ام را کامل کنم؟",
+    reply: {
+      text: "صندوق اضطراری شما الان معادل ۱٫۵ ماه هزینه است. با کنار گذاشتن هفتگی ۱,۵۰۰,۰۰۰ تومان، در حدود ۴ ماه به هدف سه‌ماهه می‌رسید.",
+      card: "priority",
+    },
+  },
+  {
+    id: "q-costs",
+    title: "کاهش هزینه‌ها",
+    description: "هزینه‌های پنهان ماهانه را پیدا کنید",
+    icon: "scissors",
+    prompt: "کجا می‌توانم هزینه‌های ماهانه‌ام را کم کنم؟",
+    reply: {
+      text: "بر اساس تراکنش‌های ماه گذشته، سه دستهٔ اشتراک‌ها، غذای بیرون و حمل‌ونقل حدود ۱۸٪ از درآمدتان را می‌گیرند. کاهش ۲۰ درصدی همین سه مورد، ماهانه نزدیک ۲,۴۰۰,۰۰۰ تومان آزاد می‌کند.",
+      card: "priority",
+    },
+  },
+  {
+    id: "q-assess",
+    title: "ارزیابی مالی",
+    description: "تصویر کلی از وضعیت مالی‌تان بگیرید",
+    icon: "chart",
+    prompt: "وضعیت مالی من را ارزیابی کن.",
+    reply: {
+      text: "امتیاز سلامت مالی شما ۷۰ از ۱۰۰ است. نقطهٔ قوت: نظم در پرداخت اقساط. نقطهٔ قابل‌بهبود: صندوق اضطراری که هنوز به سه ماه هزینه نرسیده است.",
+      card: "priority",
+    },
+  },
+];
+
+export const suggestionChips: string[] = [
+  "بودجهٔ این ماهم را مرور کن",
+  "چقدر باید پس‌انداز کنم؟",
+  "اولویت پرداخت بدهی‌هایم چیست؟",
+  "یک برنامهٔ هفتگی به من بده",
+];
+
+/** Shown when an existing conversation is opened from the sidebar. */
+export const sampleConversation: ChatMessage[] = [
+  {
+    id: "sample-1",
+    role: "user",
+    text: "سلام، ۱۰۰ میلیون تومان بدهی دارم و نمی‌دانم از کجا شروع کنم.",
+    time: "۱۰:۲۴",
+  },
+  {
+    id: "sample-2",
+    role: "assistant",
+    text: "سلام محمد عزیز. نگران نباشید، قدم‌به‌قدم جلو می‌رویم. اول بگویید این بدهی از چه نوعی است.",
+    time: "۱۰:۲۴",
+    card: "debt",
+  },
+];
+
+export const debtCard = {
+  question: "بدهی ۱۰۰,۰۰۰,۰۰۰ تومان بابت چیست؟",
+  options: [
+    {
+      id: "personal",
+      label: "قرض شخصی",
+      confirmation:
+        "ثبت شد: قرض شخصی. چون سود ندارد، پیشنهاد می‌کنم با طلبکار روی یک برنامهٔ ۱۰ ماهه با قسط ۱۰,۰۰۰,۰۰۰ تومان توافق کنید.",
+    },
+    {
+      id: "bank",
+      label: "وام بانکی",
+      confirmation:
+        "ثبت شد: وام بانکی. با سود حدود ۲۳٪، بهتر است اقساط را سر موعد بپردازید و هر مبلغ اضافه را صرف کاهش اصل وام کنید.",
+    },
+    {
+      id: "cheque",
+      label: "بدهی خرید و چک",
+      confirmation:
+        "ثبت شد: بدهی خرید و چک. تاریخ سررسید چک‌ها اولویت اول است؛ فهرست آن‌ها را به ترتیب تاریخ مرتب می‌کنیم.",
+    },
+    {
+      id: "installment",
+      label: "قسطی است",
+      confirmation:
+        "ثبت شد: بدهی قسطی. مجموع اقساط ماهانه نباید از ۳۰٪ درآمدتان بیشتر شود؛ بر همین اساس برنامه را تنظیم می‌کنم.",
+    },
+  ],
+  followUp: "برای شروع، این اقدام بیشترین اثر را در همین هفته دارد:",
+};
+
+export const priorityCard = {
+  title: "🎯 اولویت فوری این هفته",
+  body: "۱,۵۰۰,۰۰۰ تومان به صندوق اضطراری واریز کنید تا به ۵۰٪ از هدف سه‌ماهه برسید.",
+  addLabel: "+ افزودن به اقدام‌های هفته",
+  addedLabel: "✓ به اقدام‌های هفته اضافه شد",
+};
+
+export const defaultReply: AssistantReply = {
+  text: "متوجه شدم. با توجه به پروندهٔ مالی شما، پیشنهاد می‌کنم از همین هفته با یک قدم کوچک و مشخص شروع کنیم.",
+  card: "priority",
+};
+
+export const composer = {
+  placeholder: "پیام خود را بنویسید…",
+  sendLabel: "ارسال پیام",
+  linkedLabel: "متصل به پروندهٔ مالی من",
+  disclaimer: "پاسخ‌ها جنبهٔ آموزشی دارند و جایگزین مشاورهٔ مالی تخصصی نیستند.",
+  typingLabel: "دستیار در حال نوشتن است",
+};

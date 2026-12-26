@@ -1,0 +1,1049 @@
+<!doctype html>
+<html lang="fa" dir="rtl" class="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سایدبار فاز ۱ — دستیار هوشمند مالی</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300..800&display=swap" rel="stylesheet">
+<style>
+:root, .light {
+  color-scheme: light;
+  --bg-app: #ffffff;
+  --bg-surface: #ffffff;
+  --bg-elevated: #f5f5f5;
+  --bg-hover: #efefef;
+  --bg-active: #e8e8e8;
+  --text-primary: #111111;
+  --text-secondary: #444444;
+  --text-muted: #8a8a8a;
+  --border-subtle: #e5e5e5;
+  --border-strong: #d4d4d4;
+  --accent: #171717;
+  --accent-contrast: #ffffff;
+  --accent-soft: rgba(0, 0, 0, 0.05);
+  --accent-glow: rgba(0, 0, 0, 0.15);
+  --shadow-pop: 0 18px 48px -12px rgb(0 0 0 / 0.22);
+}
+.dark {
+  color-scheme: dark;
+  --bg-app: #000000;
+  --bg-surface: #0e0e0e;
+  --bg-elevated: #161616;
+  --bg-hover: #1a1a1a;
+  --bg-active: #1d1d1d;
+  --text-primary: #f7f7f7;
+  --text-secondary: #c9c9c9;
+  --text-muted: #8a8a8a;
+  --border-subtle: #262626;
+  --border-strong: #3a3a3a;
+  --accent: #e5e5e5;
+  --accent-contrast: #000000;
+  --accent-soft: rgba(255, 255, 255, 0.06);
+  --accent-glow: rgba(255, 255, 255, 0.18);
+  --shadow-pop: 0 18px 48px -12px rgb(0 0 0 / 0.9);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--bg-app);
+  color: var(--text-primary);
+  font-family: "Vazirmatn", ui-sans-serif, system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; cursor: pointer; }
+.ic { width: 1em; height: 1em; display: inline-block; vertical-align: -0.125em; }
+
+.shell { max-width: 1280px; margin: 0 auto; padding: 30px clamp(16px, 3vw, 44px) 64px; }
+
+/* masthead */
+.masthead {
+  display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+  gap: 18px; padding-bottom: 22px; border-bottom: 1px solid var(--border-subtle);
+}
+.masthead-text { min-width: 0; }
+h1 {
+  font-size: clamp(27px, 3.6vw, 46px); font-weight: 800; letter-spacing: -0.02em;
+  line-height: 1.15; margin: 0 0 10px; text-wrap: balance;
+}
+.lede { margin: 0; max-width: 64ch; color: var(--text-secondary); font-size: 14.5px; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.seg { display: inline-flex; padding: 3px; border: 1px solid var(--border-subtle); border-radius: 13px; background: var(--bg-surface); }
+.seg-btn {
+  border: 0; background: none; border-radius: 9px; padding: 7px 14px; min-height: 38px;
+  font-size: 13px; font-weight: 600; color: var(--text-secondary);
+}
+.seg-btn.is-on { background: var(--bg-active); color: var(--text-primary); font-weight: 700; }
+.ctl {
+  border: 1px solid var(--border-subtle); background: var(--bg-surface); border-radius: 13px;
+  padding: 8px 14px; min-height: 38px; font-size: 12.5px; font-weight: 600; color: var(--text-secondary);
+}
+.ctl:hover, .seg-btn:hover { background: var(--bg-hover); }
+.ctl[aria-pressed="true"] { background: var(--bg-active); color: var(--text-primary); }
+
+/* stage */
+.stage { margin-top: 26px; }
+.frame {
+  display: flex; height: min(760px, 86vh); overflow: hidden;
+  border: 1px solid var(--border-subtle); border-radius: 24px; background: var(--bg-app);
+  box-shadow: var(--shadow-pop);
+}
+.stage-note { margin: 12px 2px 0; color: var(--text-muted); font-size: 12.5px; }
+
+/* sidebar (same tokens and shapes as src/components/layout/Sidebar.tsx) */
+.sb {
+  width: 260px; flex: 0 0 auto; height: 100%; display: flex; flex-direction: column;
+  background: var(--bg-surface); border-inline-end: 1px solid var(--border-subtle);
+  transition: width 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.sb.rail { width: 60px; }
+.sb-head { min-height: 62px; padding: 14px; display: flex; align-items: center; gap: 10px; }
+.sb-brand { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; }
+.sb-logo { width: 36px; height: 36px; border-radius: 12px; background: var(--accent); display: grid; place-items: center; flex-shrink: 0; }
+.sb-logo .ic { width: 18px; height: 18px; color: var(--bg-app); }
+.sb-brand strong { display: block; font-size: 14px; font-weight: 800; line-height: 1.4; white-space: nowrap; }
+.sb-brand small { display: block; font-size: 10px; color: var(--text-muted); line-height: 1.4; white-space: nowrap; }
+.icon-btn {
+  width: 36px; height: 36px; flex-shrink: 0; border: 0; border-radius: 12px; background: none;
+  color: var(--text-secondary); display: grid; place-items: center;
+}
+.icon-btn:hover { background: var(--bg-hover); }
+.icon-btn .ic { width: 18px; height: 18px; }
+
+.sb-rolewrap { padding: 0 12px 8px; }
+.sb-role {
+  width: 100%; height: 38px; display: flex; align-items: center; gap: 8px; padding: 0 10px;
+  border-radius: 12px; border: 1px solid var(--border-subtle); background: none;
+  color: var(--text-secondary); font-size: 12px; font-weight: 600;
+}
+.sb-role:hover { background: var(--bg-hover); }
+.sb-role .rk { font-size: 10px; font-weight: 700; color: var(--text-muted); }
+.sb-role .rn { color: var(--text-primary); }
+.sb-role .ic { width: 14px; height: 14px; margin-inline-start: auto; transition: transform 0.2s; }
+.sb-role[aria-expanded="true"] .ic { transform: rotate(180deg); }
+.sb-roles {
+  margin-top: 4px; padding: 4px; border: 1px solid var(--border-subtle); border-radius: 12px;
+  background: var(--bg-elevated); display: flex; flex-direction: column; gap: 2px;
+}
+.sb-roles button {
+  height: 36px; display: flex; align-items: center; padding: 0 10px; border: 0; border-radius: 9px;
+  background: none; color: var(--text-secondary); font-size: 12.5px; text-align: start;
+}
+.sb-roles button:hover { background: var(--bg-hover); }
+.sb-roles button.is-on { background: var(--bg-active); color: var(--text-primary); font-weight: 700; }
+
+.sb-scroll { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 0 12px 12px; scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+.sb-cta {
+  width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 10px 12px; border-radius: 12px; border: 0; background: var(--accent); color: var(--bg-app);
+  font-size: 13.5px; font-weight: 700; box-shadow: 0 8px 20px -8px var(--accent-glow);
+}
+.sb-cta .ic { width: 16px; height: 16px; }
+
+.sb-sec { margin-top: 14px; }
+.sb-sec-btn {
+  width: 100%; height: 28px; display: flex; align-items: center; gap: 6px; padding: 0 10px;
+  border: 0; border-radius: 8px; background: none; color: var(--text-muted);
+  font-size: 10.5px; font-weight: 700;
+}
+.sb-sec-btn:hover { color: var(--text-secondary); }
+.sb-sec-btn .ic { width: 12px; height: 12px; margin-inline-start: auto; transition: transform 0.2s; }
+.sb-sec-btn[aria-expanded="true"] .ic { transform: rotate(180deg); }
+
+.sb-item {
+  width: 100%; min-height: 40px; display: flex; align-items: center; gap: 10px; padding: 0 10px;
+  border: 0; border-radius: 12px; background: none; color: var(--text-secondary);
+  font-size: 13px; font-weight: 500; text-align: start; white-space: nowrap;
+}
+.sb-item:hover { background: var(--bg-hover); }
+.sb-item .ic { width: 16px; height: 16px; flex-shrink: 0; color: var(--text-muted); }
+.sb-item .lbl { overflow: hidden; text-overflow: ellipsis; }
+.sb-item.is-active { background: var(--bg-active); color: var(--text-primary); font-weight: 700; }
+.sb-item .badge { margin-inline-start: auto; font-size: 10px; font-weight: 700; padding: 0 8px; border-radius: 99px; background: var(--accent-soft); color: var(--text-primary); line-height: 1.9; }
+.sb-item .chev { margin-inline-start: auto; display: inline-flex; }
+.sb-item .chev .ic { width: 14px; height: 14px; transition: transform 0.2s; }
+.sb-item[aria-expanded="true"] .chev .ic { transform: rotate(180deg); }
+
+.sb-child {
+  width: 100%; min-height: 36px; display: flex; align-items: center; padding: 0 10px 0 36px;
+  border: 0; border-radius: 12px; background: none; color: var(--text-secondary);
+  font-size: 12.5px; text-align: start; white-space: nowrap;
+}
+.sb-child:hover { background: var(--bg-hover); }
+.sb-child.is-active { background: var(--bg-active); color: var(--text-primary); font-weight: 700; }
+
+.sb-acc {
+  width: 100%; height: 36px; display: flex; align-items: center; gap: 8px; padding: 0 10px;
+  border: 0; border-radius: 12px; background: none; color: var(--text-muted);
+  font-size: 12px; font-weight: 700;
+}
+.sb-acc:hover { background: var(--bg-hover); }
+.sb-acc .ic { width: 15px; height: 15px; }
+.sb-acc .n { margin-inline-start: auto; font-size: 10px; font-weight: 700; padding: 0 8px; border-radius: 99px; background: var(--bg-elevated); color: var(--text-secondary); }
+.sb-acc .ch { display: inline-flex; }
+.sb-acc .ch .ic { width: 13px; height: 13px; transition: transform 0.2s; }
+.sb-acc[aria-expanded="true"] .ch .ic { transform: rotate(180deg); }
+
+.sb-chats { max-height: 168px; overflow-y: auto; scrollbar-width: thin; }
+.sb-chat {
+  width: 100%; min-height: 40px; display: flex; align-items: center; gap: 10px;
+  padding: 2px 14px 2px 10px; border: 0; border-radius: 12px; background: none;
+  color: var(--text-secondary); font-size: 12.5px; text-align: start;
+}
+.sb-chat:hover { background: var(--bg-hover); }
+.sb-chat .ic { width: 15px; height: 15px; color: var(--text-muted); flex-shrink: 0; }
+.sb-chat .txt { min-width: 0; text-align: start; }
+.sb-chat strong { display: block; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.5; }
+.sb-chat small { display: block; font-size: 10px; color: var(--text-muted); line-height: 1.5; }
+.sb-chat.is-active { background: var(--bg-active); color: var(--text-primary); }
+
+.sb-foot { border-top: 1px solid var(--border-subtle); padding: 12px; display: flex; align-items: center; gap: 10px; }
+.sb-avatar { width: 36px; height: 36px; border-radius: 99px; background: linear-gradient(135deg, #525252, #171717); display: grid; place-items: center; color: var(--bg-app); font-size: 12px; font-weight: 700; flex-shrink: 0; }
+.sb-user { min-width: 0; }
+.sb-user strong { display: block; font-size: 12.5px; font-weight: 700; white-space: nowrap; line-height: 1.5; }
+.sb-user small { display: block; font-size: 10px; color: var(--text-muted); line-height: 1.5; }
+.sb-ring { margin-inline-start: auto; width: 40px; height: 40px; position: relative; display: grid; place-items: center; border-radius: 99px; border: 0; background: none; padding: 0; }
+.sb-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.sb-ring b { font-size: 8.5px; font-weight: 800; position: relative; }
+
+/* rail */
+.sb.rail .sb-head { justify-content: center; padding: 14px 0; }
+.sb.rail .sb-scroll { padding: 0 0 12px; scrollbar-width: none; }
+.sb.rail .sb-cta { width: 40px; height: 40px; padding: 0; margin: 0 auto; }
+.sb.rail nav { display: flex; flex-direction: column; align-items: center; }
+.sb.rail .rail-item { width: 40px; height: 40px; margin: 2px auto; display: grid; place-items: center; border: 0; border-radius: 12px; background: none; color: var(--text-secondary); }
+.sb.rail .rail-item:hover { background: var(--bg-hover); }
+.sb.rail .rail-item.is-active { background: var(--bg-active); color: var(--text-primary); }
+.sb.rail .rail-item .ic { width: 18px; height: 18px; }
+.sb.rail .rail-sep { display: block; width: 24px; height: 1px; background: var(--border-subtle); margin: 6px auto; }
+.sb.rail .sb-foot { flex-direction: column; padding: 12px 0; gap: 8px; }
+.sb.rail .sb-ring { margin: 0; }
+.sb.rail .sb-user { display: none; }
+
+/* the page the sidebar points at */
+.stage-body { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--bg-app); }
+.fake-topbar { height: 62px; flex-shrink: 0; display: flex; align-items: center; gap: 8px; padding: 0 16px; border-bottom: 1px solid var(--border-subtle); background: var(--bg-surface); overflow: hidden; }
+.tb-pill { flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 99px; border: 1px solid var(--border-subtle); font-size: 12px; font-weight: 600; color: var(--text-secondary); white-space: nowrap; }
+.tb-pill b { color: var(--text-primary); font-weight: 800; }
+.stage-page { flex: 1; overflow: auto; padding: 28px clamp(18px, 3vw, 40px); }
+.pg-path { display: inline-block; direction: ltr; font-size: 12px; color: var(--text-muted); margin: 0 0 12px; padding: 2px 12px; border: 1px solid var(--border-subtle); border-radius: 99px; }
+.pg-title { font-size: clamp(22px, 2.4vw, 30px); font-weight: 800; margin: 0 0 10px; letter-spacing: -0.01em; line-height: 1.3; }
+.pg-desc { margin: 0 0 24px; max-width: 56ch; color: var(--text-secondary); font-size: 14.5px; }
+.pg-meta { margin: 0; display: grid; gap: 12px; max-width: 56ch; }
+.pg-meta div { border-top: 1px solid var(--border-subtle); padding-top: 10px; }
+.pg-meta dt { font-size: 11px; color: var(--text-muted); font-weight: 700; }
+.pg-meta dd { margin: 0; font-size: 13.5px; color: var(--text-primary); }
+
+/* the written spec under the stage */
+.doc { margin-top: 48px; }
+.doc h2 { font-size: clamp(19px, 2vw, 25px); font-weight: 800; letter-spacing: -0.01em; margin: 0 0 6px; line-height: 1.3; }
+.doc .sub { margin: 0 0 18px; color: var(--text-secondary); font-size: 13.5px; max-width: 70ch; }
+.tablewrap { overflow-x: auto; }
+table.ord { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+table.ord th { text-align: start; font-size: 11px; font-weight: 700; color: var(--text-muted); padding: 8px 10px; border-bottom: 1px solid var(--border-strong); white-space: nowrap; }
+table.ord td { padding: 11px 10px; border-bottom: 1px solid var(--border-subtle); vertical-align: top; color: var(--text-secondary); }
+table.ord td.num { color: var(--text-muted); font-variant-numeric: tabular-nums; width: 1%; white-space: nowrap; }
+table.ord td.item { color: var(--text-primary); font-weight: 600; white-space: nowrap; }
+table.ord td.path { direction: ltr; text-align: left; font-size: 12px; color: var(--text-muted); white-space: nowrap; }
+table.ord tr.secrow td { background: var(--bg-surface); color: var(--text-primary); font-weight: 700; font-size: 12.5px; }
+table.ord tr.secrow td span { color: var(--text-muted); font-weight: 700; }
+table.ord tr.secrow td em { font-style: normal; font-weight: 400; color: var(--text-secondary); }
+table.ord tr.child td.item { padding-inline-start: 30px; font-weight: 400; }
+table.ord tr.child td.item::before { content: "↳ "; color: var(--text-muted); }
+table.ord tr.listrow td.item { padding-inline-start: 30px; font-weight: 400; color: var(--text-muted); }
+table.ord tr.listrow td.item::before { content: "• "; }
+
+table.chg { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+table.chg th { text-align: start; font-size: 11px; font-weight: 700; color: var(--text-muted); padding: 8px 10px; border-bottom: 1px solid var(--border-strong); }
+table.chg td { padding: 11px 10px; border-bottom: 1px solid var(--border-subtle); vertical-align: top; color: var(--text-secondary); }
+table.chg td.was { color: var(--text-muted); }
+table.chg td.now { color: var(--text-primary); font-weight: 600; }
+
+ol.rules { margin: 0; padding: 0; list-style: none; counter-reset: r; display: grid; gap: 0; }
+ol.rules li { counter-increment: r; position: relative; padding: 12px 40px 12px 0; border-top: 1px solid var(--border-subtle); color: var(--text-secondary); font-size: 13.5px; }
+ol.rules li::before { content: counter(r, persian); position: absolute; inset-inline-start: auto; right: 0; top: 12px; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 99px; background: var(--bg-elevated); color: var(--text-muted); font-size: 11px; font-weight: 700; }
+ol.rules li b { color: var(--text-primary); font-weight: 700; }
+
+.foot { margin-top: 52px; padding-top: 18px; border-top: 1px solid var(--border-subtle); color: var(--text-muted); font-size: 12.5px; display: flex; flex-wrap: wrap; gap: 6px 18px; justify-content: space-between; }
+
+:focus-visible { outline: 2px solid var(--text-secondary); outline-offset: 2px; }
+
+@media (max-width: 760px) {
+  .frame { flex-direction: column; height: auto; }
+  .sb { width: 100%; height: auto; max-height: 70vh; border-inline-end: 0; border-bottom: 1px solid var(--border-subtle); }
+  .stage-body { min-height: 340px; }
+  .railbtn { display: none; }
+  table.ord thead, table.chg thead { display: none; }
+  table.ord, table.ord tbody, table.ord tr, table.ord td,
+  table.chg, table.chg tbody, table.chg tr, table.chg td { display: block; width: auto; }
+  table.ord tr, table.chg tr { padding: 10px 0; border-bottom: 1px solid var(--border-subtle); }
+  table.ord td, table.chg td { border: 0; padding: 2px 0; white-space: normal; }
+  table.ord td.path { text-align: start; word-break: break-all; }
+  table.ord td[data-label]::before, table.chg td[data-label]::before { content: attr(data-label) ": "; color: var(--text-muted); font-size: 11px; }
+  table.ord td.item { white-space: normal; }
+  table.ord tr.child td.item, table.ord tr.listrow td.item { padding-inline-start: 16px; }
+  table.ord tr.secrow td { padding: 10px 0 4px; }
+  ol.rules li { padding-inline-start: 0; }
+}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+<symbol id="i-sparkles" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></symbol>
+<symbol id="i-dashboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></symbol>
+<symbol id="i-receipt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/></symbol>
+<symbol id="i-fileText" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></symbol>
+<symbol id="i-brain" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 18V5"/><path d="M15 13a4.17 4.17 0 0 1-3-4 4.17 4.17 0 0 1-3 4"/><path d="M17.598 6.5A3 3 0 1 0 12 5a3 3 0 1 0-5.598 1.5"/><path d="M17.997 5.125a4 4 0 0 1 2.526 5.77"/><path d="M18 18a4 4 0 0 0 2-7.464"/><path d="M19.967 17.483A4 4 0 1 1 12 18a4 4 0 1 1-7.967-.517"/><path d="M6 18a4 4 0 0 1-2-7.464"/><path d="M6.003 5.125a4 4 0 0 0-2.526 5.77"/></symbol>
+<symbol id="i-clipboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></symbol>
+<symbol id="i-route" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/></symbol>
+<symbol id="i-listChecks" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 5h8"/><path d="M13 12h8"/><path d="M13 19h8"/><path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/></symbol>
+<symbol id="i-graduation" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></symbol>
+<symbol id="i-headphones" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></symbol>
+<symbol id="i-lifeBuoy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m4.93 4.93 4.24 4.24"/><path d="m14.83 9.17 4.24-4.24"/><path d="m14.83 14.83 4.24 4.24"/><path d="m9.17 14.83-4.24 4.24"/><circle cx="12" cy="12" r="4"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></symbol>
+<symbol id="i-creditCard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></symbol>
+<symbol id="i-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-ticket" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></symbol>
+<symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></symbol>
+<symbol id="i-messageCircle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16"/><path d="M4 12h16"/><path d="M4 19h16"/></symbol>
+<symbol id="i-chevronDown" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"/></symbol>
+</svg>
+
+<div class="shell">
+  <header class="masthead">
+    <div class="masthead-text">
+      <h1>سایدبار فاز ۱، از بالا تا پایین</h1>
+      <p class="lede">ساختار ناوبری اپ کاربر، پنل متخصص و پنل ادمین برای گام‌های ۰ تا ۵ سند فاز ۴. تم، توکن‌ها و بقیهٔ صفحات دست‌نخورده مانده‌اند؛ فقط جای هر چیز در سایدبار و زیرمجموعه‌هایش عوض شده است.</p>
+    </div>
+    <div class="controls" role="group" aria-label="کنترل‌های پیش‌نمایش">
+      <div class="seg" role="tablist" aria-label="نما">
+        <button type="button" class="seg-btn is-on" role="tab" aria-selected="true" data-panel="user">کاربر</button>
+        <button type="button" class="seg-btn" role="tab" aria-selected="false" data-panel="specialist">متخصص</button>
+        <button type="button" class="seg-btn" role="tab" aria-selected="false" data-panel="admin">ادمین</button>
+      </div>
+      <button type="button" class="ctl" id="themeBtn">تم روشن</button>
+      <button type="button" class="ctl railbtn" id="railBtn" aria-pressed="false">ریل ۶۰px</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="stage" aria-label="پیش‌نمایش سایدبار">
+      <div class="frame">
+        <aside class="sb" id="sb" aria-label="منوی اصلی"></aside>
+        <div class="stage-body">
+          <div class="fake-topbar" aria-hidden="true">
+            <span class="tb-pill">سلامت مالی <b>۷۰</b></span>
+            <span class="tb-pill">اولویت فعلی <b>تکمیل صندوق اضطراری</b></span>
+            <span class="tb-pill">اقدام‌های هفته <b>۲ از ۵</b></span>
+          </div>
+          <div class="stage-page" id="stagePage"></div>
+        </div>
+      </div>
+      <p class="stage-note">روی آیتم‌های سایدبار بزنید تا عنوان، مسیر و جایگاه همان صفحه در نوار کنارِ سمت چپ بیاید. بخش‌ها، «گفت‌وگوهای شما» و «پوشه‌ها» باز و بسته می‌شوند؛ نما و ریل هم از دکمه‌های بالا عوض می‌شوند.</p>
+    </section>
+
+    <section class="doc" aria-labelledby="ordTitle">
+      <h2 id="ordTitle">ترتیب و سلسله‌مراتب</h2>
+      <p class="sub">ردیف‌به‌ردیف همان چیزی که در سایدبار دیده می‌شود. ستون آخر دلیل جای هر مقصد است؛ با عوض‌کردن نما، این جدول هم عوض می‌شود.</p>
+      <div class="tablewrap">
+        <table class="ord">
+          <thead>
+            <tr><th>#</th><th>مقصد</th><th>مسیر</th><th>چرا این‌جا</th></tr>
+          </thead>
+          <tbody id="ordBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="doc" aria-labelledby="chgTitle">
+      <h2 id="chgTitle">چه چیزی نسبت به سایدبار فعلی عوض شد</h2>
+      <p class="sub">سایدبار قبلی یک فهرست پنج‌آیتمی بدون گروه بود و بخش‌هایی که فاز ۱ اضافه می‌کند جایی نداشتند. این‌ها مهم‌ترین تصمیم‌ها هستند:</p>
+      <div class="tablewrap">
+        <table class="chg">
+          <thead>
+            <tr><th>سایدبار فعلی</th><th>در این طرح</th><th>چرا</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="was" data-label="سایدبار فعلی">پنج آیتم در یک فهرست، بدون گروه: مربی هوشمند، داشبورد مالی من، آزمون‌ها و ارزیابی، برنامه اقدام و کاربرگ‌ها، دوره‌های آموزشی</td>
+              <td class="now" data-label="در این طرح">شش بخش عنوان‌دار برای کاربر (و بخش‌های جدا برای متخصص و ادمین)</td>
+              <td data-label="چرا">با ۱۳ مقصد فاز ۱، چشم فقط وقتی می‌تواند اسکن کند که هم‌خانواده‌ها کنار هم باشند.</td>
+            </tr>
+            <tr>
+              <td class="was" data-label="سایدبار فعلی">«دفتر ریزتراکنش» زیرمجموعهٔ «داشبورد مالی من»</td>
+              <td class="now" data-label="در این طرح">هم‌سطح داشبورد، در بخش «پروندهٔ مالی من»</td>
+              <td data-label="چرا">داشبورد صفحهٔ مادر نیست؛ دفتر ریزتراکنش صفحه‌ای مستقل با جدول، فیلتر، نمودار و دو ویزارد ورودی است.</td>
+            </tr>
+            <tr>
+              <td class="was" data-label="سایدبار فعلی">دو زیرآیتم ثابت برای «آزمون‌ها و ارزیابی»: سنجش سریع ۹۰ثانیه‌ای، آزمون سلامت مالی</td>
+              <td class="now" data-label="در این طرح">فقط یک آیتم «آزمون‌ها و ارزیابی»</td>
+              <td data-label="چرا">کاتالوگ آزمون‌ها خودش فهرست را با فیلتر دسته و وضعیت نشان می‌دهد؛ آزمون‌ها داده‌اند، نه ساختار سایدبار.</td>
+            </tr>
+            <tr>
+              <td class="was" data-label="سایدبار فعلی">«دوره‌های آموزشی» با دو زیرآیتم ثابت (سواد مالی، تربیت مربی)</td>
+              <td class="now" data-label="در این طرح">همان دو زیرآیتم، ولی از دادهٔ دوره‌ها</td>
+              <td data-label="چرا">سند صریحاً می‌گوید «فهرست دوره‌ها در سایدبار»؛ فقط نباید ثابت در کد باشد.</td>
+            </tr>
+            <tr>
+              <td class="was" data-label="سایدبار فعلی">«پوشه‌ها» و «گفت‌وگوهای شما» بالای همهٔ ناوبری، بدون سقف ارتفاع</td>
+              <td class="now" data-label="در این طرح">داخل بخش «گفت‌وگو»، زیر «مربی هوشمند»، با ارتفاع ثابت و اسکرول داخلی</td>
+              <td data-label="چرا">قاعدهٔ قفل‌شدهٔ سند (گفت‌وگوهای شما با ارتفاع ثابت و اسکرول محدود)؛ ناوبری هم از بالای صفحه بلند نمی‌شود.</td>
+            </tr>
+            <tr>
+              <td class="was" data-label="سایدبار فعلی">هفت مقصد فاز ۱ اصلاً در سایدبار نبودند و دو پنل متخصص و ادمین هم ناوبری نداشتند</td>
+              <td class="now" data-label="در این طرح">نقشهٔ راه و چک‌این، اسناد مالی، حافظه و اهداف، مشاورهٔ انسانی، پشتیبانی، بانک سؤالات، پلن و پرداخت + سایدبار متخصص و سایدبار ادمین</td>
+              <td data-label="چرا">پوشش کامل گام‌های ۰ تا ۵ سند در فاز ۱.</td>
+            </tr>
+            <tr>
+              <td class="was" data-label="سایدبار فعلی">عرض دسکتاپ ۲۷۲px، ریل ۶۸px، کشویی زیر ۷۶۸px، بدون ذخیرهٔ وضعیت</td>
+              <td class="now" data-label="در این طرح">۲۶۰px ↔ ریل ۶۰px با ذخیرهٔ وضعیت در مرورگر؛ کشویی در ≤۱۰۲۴px؛ در ریل هم آیکون‌ها با tooltip دیده می‌شوند</td>
+              <td data-label="چرا">قاعدهٔ قفل‌شدهٔ سند؛ قبلاً در حالت ریل هیچ ناوبری‌ای نمایش داده نمی‌شد.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="doc" aria-labelledby="rulesTitle">
+      <h2 id="rulesTitle">قاعده‌هایی که چیدمان از آن‌ها ساخته شد</h2>
+      <ol class="rules">
+        <li><b>بخش، عنوان است نه صفحه؛ آیتم، صفحه است.</b> هیچ آیتمی هم‌زمان صفحه و پوشه نیست. فقط جایی که صفحهٔ فرزند واقعاً زیرصفحهٔ والد است، زیرمجموعه می‌آید: گفت‌وگوهای شما زیر «مربی هوشمند»، و فهرست دوره‌ها زیر «دوره‌های آموزشی».</li>
+        <li><b>بیش از دو سطح نیست:</b> بخش ← آیتم ← فرزند. همین.</li>
+        <li><b>ترتیب، مسیر کار کاربر است:</b> گفت‌وگو ← پروندهٔ مالی من ← ارزیابی و مسیر من ← یادگیری ← مشاوره و پشتیبانی ← حساب. اول حرف بزن، بعد پرونده‌ات را ببین، بعد بسنج و مسیرت را ببین، بعد یاد بگیر، بعد به آدم وصل شو، آخر حساب.</li>
+        <li><b>بالای سایدبار ثابت است:</b> برند، انتخاب نما (فقط اگر کاربر بیش از یک نقش دارد) و «گفت‌وگوی تازه». <b>پایین سایدبار هم ثابت است:</b> پروفایل و حلقهٔ مصرف، همان‌طور که بود.</li>
+        <li><b>هر نقش سایدبار خودش را دارد:</b> کاربر، متخصص، ادمین. در پنل ادمین، گزارش سازمانی (HR) بخش آخر است؛ اگر نقش مستقلی برای HR تعریف شود، همان یک بخش را می‌بیند.</li>
+        <li><b>قاعده‌های قفل‌شدهٔ سند:</b> عرض ۲۶۰ ↔ ریل ۶۰ با ذخیرهٔ وضعیت؛ کشویی در ≤۱۰۲۴px؛ «گفت‌وگوهای شما» با ارتفاع ثابت و اسکرول داخلی؛ همان توکن‌ها، فونت Vazirmatn، RTL و تم روشن/تیره.</li>
+      </ol>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>فایل‌های این تحویل: همین صفحه + زیپ پروژه با سایدبار اعمال‌شده</span>
+    <span>فایل‌های تغییریافته: src/data/mock-data.ts، src/components/layout/Sidebar.tsx، src/components/icons.ts، src/components/AppShell.tsx، src/components/layout/TopBar.tsx، src/hooks/use-mobile.tsx</span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  var CHATS = [
+    { id: "c1", title: "برنامهٔ تسویهٔ بدهی ۱۰۰ میلیونی", meta: "۲ ساعت پیش · ۱۴ پیام" },
+    { id: "c2", title: "ساخت صندوق اضطراری سه‌ماهه", meta: "دیروز · ۹ پیام" },
+    { id: "c3", title: "کاهش هزینه‌های ماهانهٔ خانه", meta: "۳ روز پیش · ۲۲ پیام" },
+    { id: "c4", title: "مرور بودجهٔ آذر ماه", meta: "هفتهٔ پیش · ۷ پیام" }
+  ];
+  var FOLDERS = [
+    { id: "f1", name: "بدهی‌ها و وام‌ها", count: "۵" },
+    { id: "f2", name: "پس‌انداز و صندوق اضطراری", count: "۳" },
+    { id: "f3", name: "بودجهٔ خانواده", count: "۴" }
+  ];
+
+  var NAV = {
+    user: {
+      label: "کاربر",
+      sections: [
+        {
+          id: "chat",
+          label: "گفت‌وگو",
+          why: "کار روزمره از گفت‌وگو شروع می‌شود؛ چیزی که کاربر بعد از باز کردن اپ می‌بیند.",
+          chatLists: true,
+          items: [
+            {
+              id: "coach",
+              label: "مربی هوشمند",
+              icon: "sparkles",
+              path: "/chat",
+              badge: "جدید",
+              desc: "گفت‌وگو با دستیار؛ خانهٔ اپ. قالب کارت‌ها و اقدام‌های چت (گام ۰، G3).",
+              why: "اولین مقصد سایدبار: کار روزمره از گفت‌وگو شروع می‌شود."
+            }
+          ]
+        },
+        {
+          id: "file",
+          label: "پروندهٔ مالی من",
+          why: "داده‌های خود کاربر: اول تصویر کلی، بعد جزئیات، آخر حرف‌های خودش.",
+          items: [
+            {
+              id: "dashboard",
+              label: "داشبورد مالی من",
+              icon: "dashboard",
+              path: "/dashboard",
+              desc: "خلاصهٔ وضعیت مالی، شاخص سلامت، سه صندوق و اولویت فعلی (پروفایل معمار).",
+              why: "شروع پرونده: تصویر کلی وضعیت."
+            },
+            {
+              id: "ledger",
+              label: "دفتر ریزتراکنش",
+              icon: "receipt",
+              path: "/ledger",
+              desc: "جدول تراکنش‌ها با فیلتر منبع، نوع، دسته و تاریخ؛ نمودار ماهانه؛ افزودن، ویرایش و حذف؛ ویزارد پیامک و اکسل.",
+              why: "صفحهٔ مستقلی است؛ هم‌سطح داشبورد آمد، نه زیرمجموعهٔ آن."
+            },
+            {
+              id: "documents",
+              label: "اسناد مالی",
+              icon: "fileText",
+              path: "/documents",
+              desc: "فهرست اسناد، آپلود، پیش‌نمایش پیش‌نویس استخراج‌شده، ویرایش و تأیید یا رد.",
+              why: "مدرک خام پرونده؛ کنار تراکنش‌ها."
+            },
+            {
+              id: "memory",
+              label: "حافظه و اهداف",
+              icon: "brain",
+              path: "/memory",
+              desc: "حافظهٔ کیفی و منشأ هر فیلد، مدیریت هدف‌ها، و سوییچ‌های profile و documents.",
+              why: "آخرین قلم پرونده: چیزهایی که خود کاربر دربارهٔ خودش گفته."
+            }
+          ]
+        },
+        {
+          id: "journey",
+          label: "ارزیابی و مسیر من",
+          why: "سفر محصول: اول بسنج، بعد مسیر و موقعیتت را ببین، بعد اقدام کن.",
+          items: [
+            {
+              id: "assessments",
+              label: "آزمون‌ها و ارزیابی",
+              icon: "clipboard",
+              path: "/assessments",
+              desc: "کاتالوگ آزمون‌ها با فیلتر دسته و وضعیت؛ اجرا و نتیجه، زیرصفحه‌های همان آزمون‌اند.",
+              why: "اول بسنج: ورودی مسیر. آزمون‌ها در کاتالوگ خودشان فهرست می‌شوند، نه در سایدبار."
+            },
+            {
+              id: "coaching",
+              label: "نقشهٔ راه و چک‌این",
+              icon: "route",
+              path: "/coaching",
+              desc: "چهار سبد نقشهٔ راه (اضطراری، میان‌مدت، بلندمدت، یادگیری) و چک‌این زنده با دلتاها.",
+              why: "بعد از سنجش: مسیر و موقعیت فعلی."
+            },
+            {
+              id: "actions",
+              label: "برنامه اقدام و کاربرگ‌ها",
+              icon: "listChecks",
+              path: "/actions",
+              desc: "فهرست اقدام‌ها با نشانگر اقدام راکد بالای ۷ روز، و کاربرگ‌های تعاملی.",
+              why: "قدم آخر مسیر: عمل."
+            }
+          ]
+        },
+        {
+          id: "learning",
+          label: "یادگیری",
+          why: "بعد از مسیر، آموزش برای قدم‌های بعدی؛ فهرست دوره‌ها طبق سند در سایدبار است.",
+          items: [
+            {
+              id: "courses",
+              label: "دوره‌های آموزشی",
+              icon: "graduation",
+              path: "/learning",
+              desc: "داشبورد یادگیری و فهرست دوره‌ها؛ دوره، فصل، درس و آزمون هرکدام لینک مستقیم دارند.",
+              why: "بعد از مسیر می‌آید؛ دوره‌های هر کاربر زیر همین والد، از دادهٔ دوره‌ها.",
+              children: [
+                {
+                  id: "course-literacy",
+                  label: "سواد مالی",
+                  path: "/learning/courses/financial-literacy",
+                  why: "زیر والد خودش: فهرست دوره‌ها از داده خوانده می‌شود، نه ثابت در سایدبار."
+                },
+                {
+                  id: "course-coach",
+                  label: "تربیت مربی",
+                  path: "/learning/courses/coach-training",
+                  why: "همان فهرست دوره‌ها؛ دورهٔ دوم."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          id: "help",
+          label: "مشاوره و پشتیبانی",
+          why: "وقتی مسیر خودآموز کافی نیست: مشاور انسانی، پشتیبانی، و پاسخ‌های آماده.",
+          items: [
+            {
+              id: "reviews",
+              label: "مشاورهٔ انسانی",
+              icon: "headphones",
+              path: "/reviews",
+              desc: "درخواست بررسی و مشاوره، رضایت‌نامه، کمبودهای پرونده، مشاهدهٔ پکیج و پخش پاسخ صوتی متخصص.",
+              why: "کمک انسانی؛ بعد از مسیر خودآموز."
+            },
+            {
+              id: "support",
+              label: "پشتیبانی",
+              icon: "lifeBuoy",
+              path: "/support",
+              desc: "ثبت و پیگیری تیکت‌های پشتیبانی.",
+              why: "مشکل حساب و سرویس؛ کنار بقیهٔ راه‌های کمک."
+            },
+            {
+              id: "qa",
+              label: "بانک سؤالات",
+              icon: "help",
+              path: "/qa",
+              desc: "جست‌وجو در پرسش‌وپاسخ‌های منتشرشده.",
+              why: "سریع‌ترین کمک، بی‌انتظار؛ آخرین قلم بخش کمک."
+            }
+          ]
+        },
+        {
+          id: "account",
+          label: "حساب",
+          why: "کم‌کاربردترین و حساس‌ترین: پایین سایدبار، نزدیک پروفایل و حلقهٔ مصرف.",
+          items: [
+            {
+              id: "billing",
+              label: "پلن، سهمیه و پرداخت",
+              icon: "creditCard",
+              path: "/billing",
+              desc: "مقایسهٔ پلن‌ها، وضعیت مصرف، تاریخچهٔ سفارش‌ها، شروع پرداخت و بازگشت از درگاه.",
+              why: "کمترین کاربرد؛ پایین سایدبار، کنار حلقهٔ مصرف."
+            }
+          ]
+        }
+      ]
+    },
+    specialist: {
+      label: "متخصص",
+      sections: [
+        {
+          id: "desk",
+          label: "کارتابل متخصص",
+          why: "کار روزمرهٔ متخصص از صف پرونده‌ها شروع می‌شود؛ از همان‌جا پرونده را برمی‌دارد، تصمیم می‌گیرد و صوت می‌فرستد.",
+          items: [
+            {
+              id: "specialist-queue",
+              label: "کارتابل پرونده‌ها",
+              icon: "clipboard",
+              path: "/specialist",
+              desc: "صف پرونده‌ها با فیلتر وضعیت و اولویت، جزئیات پرونده، برداشتن پرونده (claim)، ثبت تصمیم، ضبط و انتشار صوت.",
+              why: "تنها کار روزانهٔ متخصص؛ اول فهرست."
+            },
+            {
+              id: "specialist-enrichment",
+              label: "پیش‌نویس‌های غنی‌سازی",
+              icon: "fileText",
+              path: "/specialist/enrichment",
+              desc: "نمای خواندنی پیش‌نویس‌های غنی‌سازی.",
+              why: "مطالعه و غنی‌سازی محتوا، بعد از صف پرونده‌ها."
+            }
+          ]
+        }
+      ]
+    },
+    admin: {
+      label: "ادمین",
+      sections: [
+        {
+          id: "admin-overview",
+          label: "مرور",
+          why: "اولین چیزی که ادمین باید ببیند: وضعیت کلی.",
+          items: [
+            {
+              id: "admin-home",
+              label: "نمای کلی",
+              icon: "dashboard",
+              path: "/admin",
+              desc: "داشبورد مدیریت (overview).",
+              why: "اول وضعیت، بعد کارها."
+            }
+          ]
+        },
+        {
+          id: "admin-manage",
+          label: "مدیریت",
+          why: "دسترسی و پیکربندی: کاربران، پلن‌ها و تنظیمات سیستم.",
+          items: [
+            {
+              id: "admin-users",
+              label: "کاربران و نقش‌ها",
+              icon: "users",
+              path: "/admin/users",
+              desc: "مدیریت کاربران و نقش‌ها.",
+              why: "دسترسی پایهٔ همه‌چیز است؛ اول در بخش مدیریت."
+            },
+            {
+              id: "admin-plans",
+              label: "پلن‌ها",
+              icon: "creditCard",
+              path: "/admin/plans",
+              desc: "ویرایش پلن‌ها.",
+              why: "بعد از کاربران: آنچه به هر نقش تعلق می‌گیرد."
+            },
+            {
+              id: "admin-settings",
+              label: "تنظیمات سیستم",
+              icon: "settings",
+              path: "/admin/settings",
+              desc: "تنظیمات سیستم.",
+              why: "آخرین قلم پیکربندی."
+            }
+          ]
+        },
+        {
+          id: "admin-support",
+          label: "پشتیبانی",
+          why: "کار روزانهٔ ادمین بعد از مرور: پاسخ به تیکت‌های کاربران.",
+          items: [
+            {
+              id: "admin-tickets",
+              label: "کارتابل تیکت‌های پشتیبانی",
+              icon: "ticket",
+              path: "/admin/tickets",
+              desc: "پاسخ‌دهی به تیکت‌های پشتیبانی.",
+              why: "کار روزانهٔ ادمین."
+            }
+          ]
+        },
+        {
+          id: "admin-content",
+          label: "محتوا و آزمون‌ها",
+          why: "تولید و مدیریت محتوای آزمون و صف غنی‌سازی.",
+          items: [
+            {
+              id: "admin-assessments",
+              label: "دسته‌ها و پک‌های آزمون",
+              icon: "layers",
+              path: "/admin/assessments",
+              desc: "ساخت، کلون، ویرایش، ایمپورت، اعتبارسنجی، انتشار، آرشیو و اکسپورت دسته‌ها و پک‌های آزمون.",
+              why: "محتوای آزمون، کنار صف غنی‌سازی."
+            },
+            {
+              id: "admin-enrichment",
+              label: "صف غنی‌سازی محتوا",
+              icon: "sparkles",
+              path: "/admin/content",
+              desc: "تولید، ویرایش و انتشار پیش‌نویس‌ها و همگام‌سازی ایندکس (index-sync).",
+              why: "تولید محتوا، آخرین گام بخش محتوا."
+            }
+          ]
+        },
+        {
+          id: "admin-reports",
+          label: "گزارش",
+          why: "خروجی مدیریتی، در انتهای سایدبار.",
+          items: [
+            {
+              id: "admin-hr",
+              label: "گزارش سازمانی (HR)",
+              icon: "chart",
+              path: "/admin/hr-report",
+              desc: "نمای گزارش تجمیعی ناشناس، همراه با نمایش استاندارد حالت سرکوب‌شده برای حفظ حریم خصوصی.",
+              why: "خروجی مدیریتی، آخر از همه."
+            }
+          ]
+        }
+      ]
+    }
+  };
+
+  var FA_DIGITS = "۰۱۲۳۴۵۶۷۸۹";
+  function toFa(n) { return String(n).replace(/\d/g, function (d) { return FA_DIGITS[+d]; }); }
+  var ORD = ["", "اول", "دوم", "سوم", "چهارم", "پنجم", "ششم", "هفتم", "هشتم", "نهم", "دهم", "یازدهم", "دوازدهم", "سیزدهم"];
+
+  var state = {
+    panel: "user",
+    active: "coach",
+    rail: false,
+    closed: {},
+    groups: {},
+    acc: { chats: true, folders: true },
+    roleOpen: false,
+    activeChat: null
+  };
+
+  function ico(name) {
+    return '<svg class="ic" aria-hidden="true"><use href="#i-' + name + '"></use></svg>';
+  }
+  function $(sel) { return document.querySelector(sel); }
+
+  function findItem(id) {
+    var panels = Object.keys(NAV);
+    for (var i = 0; i < panels.length; i++) {
+      var p = panels[i];
+      var secs = NAV[p].sections;
+      for (var j = 0; j < secs.length; j++) {
+        var items = secs[j].items;
+        for (var k = 0; k < items.length; k++) {
+          var it = items[k];
+          if (it.id === id) return { panel: p, section: secs[j], item: it, parent: null };
+          if (it.children) {
+            for (var c = 0; c < it.children.length; c++) {
+              if (it.children[c].id === id) {
+                var child = it.children[c];
+                return {
+                  panel: p, section: secs[j], parent: it,
+                  item: { id: child.id, label: child.label, icon: it.icon, path: child.path, desc: child.desc || it.desc, why: child.why }
+                };
+              }
+            }
+          }
+        }
+      }
+    }
+    return null;
+  }
+
+  function chatListsHtml() {
+    var h = "";
+    h += '<button type="button" class="sb-acc" data-act="acc" data-id="chats" aria-expanded="' + state.acc.chats + '">' +
+      ico("messageCircle") + '<span>گفت‌وگوهای شما</span><span class="n">' + toFa(CHATS.length) + '</span>' +
+      '<span class="ch">' + ico("chevronDown") + '</span></button>';
+    if (state.acc.chats) {
+      h += '<div class="sb-chats">' + CHATS.map(function (c) {
+        return '<button type="button" class="sb-chat ' + (state.activeChat === c.id ? "is-active" : "") + '" data-act="chat" data-id="' + c.id + '">' +
+          ico("messageCircle") + '<span class="txt"><strong>' + c.title + '</strong><small>' + c.meta + '</small></span></button>';
+      }).join("") + '</div>';
+    }
+    h += '<button type="button" class="sb-acc" data-act="acc" data-id="folders" aria-expanded="' + state.acc.folders + '">' +
+      ico("folder") + '<span>پوشه‌ها</span><span class="n">' + toFa(FOLDERS.length) + '</span>' +
+      '<span class="ch">' + ico("chevronDown") + '</span></button>';
+    if (state.acc.folders) {
+      h += FOLDERS.map(function (f) {
+        return '<button type="button" class="sb-chat" data-act="noop">' + ico("folder") +
+          '<span class="txt"><strong>' + f.name + '</strong></span></button>';
+      }).join("");
+    }
+    return h;
+  }
+
+  function itemHtml(item) {
+    var childActive = !!(item.children && item.children.some(function (c) { return c.id === state.active; }));
+    var active = state.active === item.id || childActive;
+    var open = !!(item.children && state.groups[item.id]);
+    var h = '<button type="button" class="sb-item ' + (active ? "is-active" : "") + '" data-act="item" data-id="' + item.id + '"' +
+      (item.children ? ' aria-expanded="' + open + '"' : '') +
+      ' aria-current="' + (active ? "true" : "false") + '">' +
+      ico(item.icon) + '<span class="lbl">' + item.label + '</span>' +
+      (item.badge ? '<span class="badge">' + item.badge + '</span>' : '') +
+      (item.children ? '<span class="chev">' + ico("chevronDown") + '</span>' : '') +
+      '</button>';
+    if (item.children && open) {
+      h += item.children.map(function (c) {
+        return '<button type="button" class="sb-child ' + (state.active === c.id ? "is-active" : "") + '" data-act="item" data-id="' + c.id + '">' + c.label + '</button>';
+      }).join("");
+    }
+    return h;
+  }
+
+  function ringHtml() {
+    return '<button type="button" class="sb-ring" aria-label="وضعیت مصرف">' +
+      '<svg viewBox="0 0 40 40" aria-hidden="true">' +
+      '<circle cx="20" cy="20" r="16" stroke="var(--border-subtle)" stroke-width="4" fill="none"/>' +
+      '<circle cx="20" cy="20" r="16" stroke="var(--accent)" stroke-width="4" fill="none" stroke-dasharray="100.5" stroke-dashoffset="65.3" stroke-linecap="round"/>' +
+      '</svg><b>۳۵٪</b></button>';
+  }
+
+  function roleHtml() {
+    var p = NAV[state.panel];
+    var h = '<div class="sb-rolewrap"><button type="button" class="sb-role" data-act="role-toggle" aria-haspopup="listbox" aria-expanded="' + state.roleOpen + '">' +
+      '<span class="rk">نما</span><span class="rn">' + p.label + '</span>' + ico("chevronDown") + '</button>';
+    if (state.roleOpen) {
+      h += '<div class="sb-roles" role="listbox" aria-label="انتخاب نما">';
+      Object.keys(NAV).forEach(function (k) {
+        h += '<button type="button" role="option" aria-selected="' + (k === state.panel) + '" class="' + (k === state.panel ? "is-on" : "") + '" data-act="role" data-id="' + k + '">' + NAV[k].label + '</button>';
+      });
+      h += '</div>';
+    }
+    return h + '</div>';
+  }
+
+  function fullSidebarHtml() {
+    var panel = NAV[state.panel];
+    var h = '<div class="sb-head">' +
+      '<div class="sb-brand"><span class="sb-logo">' + ico("shield") + '</span>' +
+      '<span class="sb-brand-txt"><strong>دستیار هوشمند مالی</strong><small>ثروت‌سازِ هوشمند شما</small></span></div>' +
+      '<button type="button" class="icon-btn" aria-label="بستن سایدبار">' + ico("menu") + '</button>' +
+      '</div>' + roleHtml() + '<div class="sb-scroll">';
+    if (state.panel === "user") {
+      h += '<button type="button" class="sb-cta" data-act="new">' + ico("plus") + ' گفت‌وگوی تازه</button>';
+    }
+    h += '<nav aria-label="پیمایش اصلی">';
+    panel.sections.forEach(function (section) {
+      var open = !state.closed[section.id];
+      h += '<div class="sb-sec"><button type="button" class="sb-sec-btn" data-act="sec" data-id="' + section.id + '" aria-expanded="' + open + '">' +
+        '<span>' + section.label + '</span>' + ico("chevronDown") + '</button>';
+      if (open) {
+        h += '<div class="sb-sec-body">' + section.items.map(itemHtml).join("");
+        if (section.chatLists) h += chatListsHtml();
+        h += '</div>';
+      }
+      h += '</div>';
+    });
+    h += '</nav></div>' +
+      '<div class="sb-foot"><span class="sb-avatar" aria-hidden="true">م.ا</span>' +
+      '<span class="sb-user"><strong>محمد احمدی</strong><small>پلن حرفه‌ای · فعال</small></span>' + ringHtml() + '</div>';
+    return h;
+  }
+
+  function railSidebarHtml() {
+    var panel = NAV[state.panel];
+    var h = '<div class="sb-head"><button type="button" class="icon-btn" aria-label="باز کردن سایدبار">' + ico("menu") + '</button></div>' +
+      '<div class="sb-scroll">';
+    if (state.panel === "user") {
+      h += '<button type="button" class="sb-cta rail" data-act="new" aria-label="گفت‌وگوی تازه">' + ico("plus") + '</button>';
+    }
+    h += '<nav aria-label="پیمایش اصلی">';
+    panel.sections.forEach(function (section, i) {
+      if (i > 0) h += '<span class="rail-sep" aria-hidden="true"></span>';
+      section.items.forEach(function (item) {
+        var active = state.active === item.id || !!(item.children && item.children.some(function (c) { return c.id === state.active; }));
+        h += '<button type="button" class="rail-item ' + (active ? "is-active" : "") + '" data-act="item" data-id="' + item.id + '" title="' + item.label + '" aria-label="' + item.label + '" aria-current="' + active + '">' + ico(item.icon) + '</button>';
+      });
+    });
+    h += '</nav></div><div class="sb-foot"><span class="sb-avatar" aria-hidden="true">م.ا</span>' + ringHtml() + '</div>';
+    return h;
+  }
+
+  function renderSidebar() {
+    var sb = $("#sb");
+    sb.classList.toggle("rail", state.rail);
+    sb.innerHTML = state.rail ? railSidebarHtml() : fullSidebarHtml();
+  }
+
+  function renderPage() {
+    var f = findItem(state.active);
+    if (!f) return;
+    var panel = NAV[state.panel];
+    var place;
+    if (f.parent) {
+      place = 'زیرمجموعهٔ «' + f.parent.label + '»';
+    } else {
+      var flat = [];
+      panel.sections.forEach(function (s) { s.items.forEach(function (it) { flat.push(it.id); }); });
+      var idx = flat.indexOf(f.item.id) + 1;
+      place = 'مقصد ' + (ORD[idx] || toFa(idx)) + ' سایدبار ' + panel.label + '، در بخش «' + f.section.label + '»';
+    }
+    $("#stagePage").innerHTML =
+      '<p class="pg-path">' + f.item.path + '</p>' +
+      '<h2 class="pg-title">' + f.item.label + '</h2>' +
+      '<p class="pg-desc">' + f.item.desc + '</p>' +
+      '<dl class="pg-meta">' +
+      '<div><dt>بخش</dt><dd>' + f.section.label + '</dd></div>' +
+      '<div><dt>جایگاه</dt><dd>' + place + '</dd></div>' +
+      '<div><dt>چرا این‌جا</dt><dd>' + f.item.why + '</dd></div>' +
+      '</dl>';
+  }
+
+  function renderOrderTable() {
+    var panel = NAV[state.panel];
+    var rows = "";
+    var n = 0;
+    panel.sections.forEach(function (s) {
+      rows += '<tr class="secrow"><td colspan="4"><span>بخش</span> «' + s.label + '» — <em>' + s.why + '</em></td></tr>';
+      s.items.forEach(function (it) {
+        n += 1;
+        rows += '<tr><td class="num" data-label="#">' + toFa(n) + '</td><td class="item" data-label="مقصد">' + it.label + '</td><td class="path" data-label="مسیر">' + it.path + '</td><td data-label="چرا اینجا">' + it.why + '</td></tr>';
+        if (it.children) {
+          it.children.forEach(function (c) {
+            rows += '<tr class="child"><td class="num"></td><td class="item" data-label="مقصد">' + c.label + '</td><td class="path" data-label="مسیر">' + c.path + '</td><td data-label="چرا اینجا">' + c.why + '</td></tr>';
+          });
+        }
+      });
+      if (s.chatLists) {
+        rows += '<tr class="listrow"><td class="num"></td><td class="item" data-label="مقصد">گفت‌وگوهای شما (۴) و پوشه‌ها (۳)</td><td class="path" data-label="مسیر">—</td><td data-label="چرا اینجا">فهرست‌های پویا، نه مقصد ثابت؛ داخل بخش «گفت‌وگو» و با ارتفاع ثابت و اسکرول داخلی (قاعدهٔ قفل‌شده).</td></tr>';
+      }
+    });
+    $("#ordBody").innerHTML = rows;
+  }
+
+  function renderTabs() {
+    document.querySelectorAll(".seg-btn").forEach(function (b) {
+      var on = b.dataset.panel === state.panel;
+      b.classList.toggle("is-on", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+  }
+
+  function renderAll() {
+    renderSidebar();
+    renderPage();
+    renderOrderTable();
+    renderTabs();
+  }
+
+  function selectPanel(p) {
+    if (!NAV[p]) return;
+    state.panel = p;
+    state.active = NAV[p].sections[0].items[0].id;
+    state.closed = {};
+    state.groups = {};
+    state.roleOpen = false;
+    state.activeChat = null;
+    renderAll();
+  }
+
+  $("#sb").addEventListener("click", function (ev) {
+    var btn = ev.target.closest("[data-act]");
+    if (!btn) return;
+    var act = btn.dataset.act;
+    var id = btn.dataset.id;
+    if (act === "item") {
+      var f = findItem(id);
+      if (!f) return;
+      state.active = id;
+      state.activeChat = null;
+      if (f.item.children) state.groups[id] = !state.groups[id];
+      renderSidebar();
+      renderPage();
+    } else if (act === "sec") {
+      state.closed[id] = !state.closed[id];
+      renderSidebar();
+    } else if (act === "acc") {
+      state.acc[id] = !state.acc[id];
+      renderSidebar();
+    } else if (act === "chat") {
+      state.activeChat = id;
+      state.active = "coach";
+      renderSidebar();
+      renderPage();
+    } else if (act === "role-toggle") {
+      state.roleOpen = !state.roleOpen;
+      renderSidebar();
+    } else if (act === "role") {
+      selectPanel(id);
+    } else if (act === "new") {
+      state.active = "coach";
+      renderSidebar();
+      renderPage();
+    }
+  });
+
+  document.querySelectorAll(".seg-btn").forEach(function (b) {
+    b.addEventListener("click", function () { selectPanel(b.dataset.panel); });
+  });
+
+  var themeBtn = $("#themeBtn");
+  themeBtn.addEventListener("click", function () {
+    var isDark = document.documentElement.classList.toggle("dark");
+    document.documentElement.classList.toggle("light", !isDark);
+    themeBtn.textContent = isDark ? "تم روشن" : "تم تیره";
+  });
+
+  var railBtn = $("#railBtn");
+  railBtn.addEventListener("click", function () {
+    state.rail = !state.rail;
+    railBtn.setAttribute("aria-pressed", state.rail ? "true" : "false");
+    railBtn.textContent = state.rail ? "عرض ۲۶۰px" : "ریل ۶۰px";
+    renderSidebar();
+  });
+
+  renderAll();
+})();
+</script>
+</body>
+</html>
