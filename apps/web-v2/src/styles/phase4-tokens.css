@@ -1,0 +1,49 @@
+:root {
+  color-scheme: light;
+  --p4-bg: #f5f7fb;
+  --p4-surface: #ffffff;
+  --p4-border: #e2e8f0;
+  --p4-text: #0f172a;
+  --p4-text-muted: #475569;
+  --p4-primary: #1d4ed8;
+  --p4-primary-hover: #1e40af;
+  --p4-success: #059669;
+  --p4-amber: #d97706;
+  --p4-danger: #be123c;
+  --p4-sidebar-expanded: 260px;
+  --p4-sidebar-collapsed: 60px;
+}
+
+html,
+body,
+#root {
+  height: 100dvh;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  direction: rtl;
+  background-color: var(--p4-bg);
+  color: var(--p4-text);
+  font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif;
+}
+
+.p4-primary-scroll {
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-y: contain;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.p4-primary-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.p4-composer-input:focus,
+.p4-composer-input:focus-visible,
+.p4-composer-input[aria-invalid='true'] {
+  outline: 2px solid var(--p4-primary);
+  outline-offset: 1px;
+  border-color: var(--p4-primary);
+  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+}
