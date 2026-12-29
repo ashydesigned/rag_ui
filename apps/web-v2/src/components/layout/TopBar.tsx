@@ -26,20 +26,19 @@ export function TopBar({
 
   return (
     <header
-      className="sticky top-0 z-30 h-[62px] shrink-0 flex items-center gap-2 px-4
+      className="sticky top-0 z-30 min-h-[62px] shrink-0 flex items-center gap-2 px-3 py-2 sm:px-4
       bg-[var(--bg-surface)]/90 backdrop-blur border-b border-[var(--border-subtle)]"
     >
       <button
         type="button"
         aria-label="باز کردن سایدبار"
         onClick={onOpenSidebar}
-        className="md:hidden w-9 h-9 shrink-0 rounded-xl grid place-items-center border border-[var(--border-subtle)]"
+        className="min-[1025px]:hidden w-11 h-11 shrink-0 rounded-xl grid place-items-center border border-[var(--border-subtle)]"
       >
         <Menu size={18} />
       </button>
       <div
-        className="flex-1 min-w-0 flex items-center gap-2 overflow-x-auto no-scrollbar overscroll-x-contain
-        snap-x scroll-px-3.5 max-md:px-3.5 max-md:mask-x-from-[calc(100%-14px)]"
+        className="flex-1 min-w-0 flex flex-wrap items-center gap-2"
       >
         {stats.map((s, i) => {
           const I = icons[i] ?? FileSearch;
@@ -47,11 +46,11 @@ export function TopBar({
             <button
               key={s.id}
               type="button"
-              className="shrink-0 snap-start flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-semibold
+              className="max-w-full min-h-11 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-semibold
               bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[var(--accent)]
-              hover:text-[var(--text-primary)] transition-colors whitespace-nowrap"
+              hover:text-[var(--text-primary)] transition-colors text-start wrap-anywhere"
             >
-              <I size={14} />
+              <I size={14} className="shrink-0" />
               {s.id === "weekly" ? (
                 <>
                   <span className="hidden sm:inline">{s.label}</span>
@@ -81,7 +80,7 @@ export function TopBar({
         type="button"
         aria-label="تغییر تم"
         onClick={onToggleTheme}
-        className="w-10 h-10 shrink-0 rounded-xl grid place-items-center border border-[var(--border-subtle)]
+        className="w-11 h-11 shrink-0 rounded-xl grid place-items-center border border-[var(--border-subtle)]
           text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:rotate-12 transition-transform"
       >
         {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}

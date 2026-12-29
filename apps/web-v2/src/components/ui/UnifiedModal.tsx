@@ -59,7 +59,7 @@ export function UnifiedModal({
   return createPortal(
     <div
       dir="rtl"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-3 sm:p-4"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-slate-900/45 p-3 sm:p-4"
       onMouseDown={(event) => {
         if (dismissible && event.target === event.currentTarget) onClose();
       }}
@@ -89,7 +89,7 @@ export function UnifiedModal({
             </button>
           ) : null}
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 sm:px-5">{children}</div>
+        <div data-scroll-region="modal" className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-4 py-4 sm:px-5">{children}</div>
         {footer ? (
           <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-[#e2e8f0] bg-[#f5f7fb]/60 px-4 py-3 sm:px-5">
             {footer}

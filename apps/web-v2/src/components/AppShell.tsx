@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { ChatView } from "@/components/chat/ChatView";
 import { Sidebar } from "@/components/layout/Sidebar";
@@ -9,7 +9,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 
 type Theme = "dark" | "light";
 
-/** Top-level shell: owns the state shared between sidebar, top bar and chat. */
+/** Top-level shell: owns shared state and the only main vertical scroll region. */
 export function AppShell() {
   const [theme, setTheme] = useState<Theme>("dark");
   const [collapsed, setCollapsed] = useState(false);
@@ -17,6 +17,38 @@ export function AppShell() {
   const [priorityAdded, setPriorityAdded] = useState(false);
   const isMobile = useIsMobile();
   const chat = useChat();
+  const mainRef = useRef<HTMLElement>(null);
+  const followLatest = useRef(true);
+  const savedScroll = useRef(new Map<string, number>());
+  const restoreScroll = useRef<number | null>(null);
+
+  // Updates scroll the shell, not a nested message list. Don't pull users
+  // away from older messages when a reply arrives.
+  useEffect(() => {
+    const main = mainRef.current;
+    if (!main) return;
+    if (restoreScroll.current !== null) {
+      main.scrollTop = restoreScroll.current;
+      restoreScroll.current = null;
+    } else if (chat.messages.length === 0) {
+      main.scrollTop = 0;
+    } else if (followLatest.current) {
+      main.scrollTop = main.scrollHeight;
+    }
+  }, [chat.activeChatId, chat.messages, chat.isTyping]);
+
+  const rememberScroll = () => {
+    if (chat.activeChatId && mainRef.current) {
+      savedScroll.current.set(chat.activeChatId, mainRef.current.scrollTop);
+    }
+  };
+
+  const handleMainScroll = () => {
+    const main = mainRef.current;
+    if (main) {
+      followLatest.current = main.scrollHeight - main.clientHeight - main.scrollTop <= 32;
+    }
+  };
 
   useEffect(() => {
     document.documentElement.classList.toggle("dark", theme === "dark");
@@ -26,10 +58,10 @@ export function AppShell() {
   const closeMobile = () => setMobileOpen(false);
 
   return (
-    <div dir="rtl" className="h-dvh flex overflow-hidden">
+    <div dir="rtl" className="h-dvh w-full flex overflow-clip">
       <div
         aria-hidden="true"
-        className={`fixed inset-0 z-30 bg-black/60 md:hidden transition-opacity duration-300 motion-reduce:transition-none ${
+        className={`fixed inset-0 z-40 bg-black/60 min-[1025px]:hidden transition-opacity duration-300 motion-reduce:transition-none ${
           mobileOpen ? "opacity-100" : "opacity-0 pointer-events-none"
         }`}
         onClick={closeMobile}
@@ -41,16 +73,28 @@ export function AppShell() {
         onToggle={() => (isMobile ? closeMobile() : setCollapsed((v) => !v))}
         onCloseMobile={closeMobile}
         onNewChat={() => {
+          rememberScroll();
+          restoreScroll.current = null;
+          followLatest.current = true;
           chat.reset();
           setPriorityAdded(false);
-          closeMobile();
         }}
         onOpenChat={(chatId) => {
+          if (chat.activeChatId === chatId) return;
+          rememberScroll();
+          restoreScroll.current = savedScroll.current.get(chatId) ?? null;
+          followLatest.current = restoreScroll.current === null;
           chat.openChat(chatId);
-          closeMobile();
         }}
       />
-      <div className="flex-1 min-w-0 flex flex-col">
+      <main
+        ref={mainRef}
+        data-scroll-region="main"
+        aria-label="محتوای اصلی"
+        tabIndex={0}
+        onScroll={handleMainScroll}
+        className="flex min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-y-contain no-scrollbar"
+      >
         <TopBar
           stats={topBarStats}
           weeklyDone={Math.min(weeklyActions.done + (priorityAdded ? 1 : 0), weeklyActions.total)}
@@ -64,11 +108,17 @@ export function AppShell() {
           isTyping={chat.isTyping}
           debtChoices={chat.debtChoices}
           priorityAdded={priorityAdded}
-          onSend={chat.send}
-          onChooseDebt={chat.chooseDebt}
+          onSend={(text) => {
+            followLatest.current = true;
+            chat.send(text);
+          }}
+          onChooseDebt={(messageId, optionId) => {
+            followLatest.current = true;
+            chat.chooseDebt(messageId, optionId);
+          }}
           onTogglePriority={() => setPriorityAdded((v) => !v)}
         />
-      </div>
+      </main>
     </div>
   );
 }

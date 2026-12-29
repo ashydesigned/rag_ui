@@ -48,18 +48,18 @@ export function Sidebar({
   return (
     <aside
       aria-label="منوی اصلی"
-      className={`fixed md:static inset-y-0 right-0 z-40 h-full flex flex-col shrink-0
+      className={`fixed min-[1025px]:static inset-y-0 right-0 z-50 h-full flex flex-col shrink-0
       bg-[var(--bg-surface)] border-l border-[var(--border-subtle)] transition-[translate,width,visibility,box-shadow] duration-300 ease-out motion-reduce:transition-none
-      ${collapsed ? "md:w-[68px]" : "md:w-[272px]"} w-[280px] max-w-[85vw]
-      ${mobileOpen ? "translate-x-0 max-md:shadow-2xl" : "translate-x-full max-md:invisible md:translate-x-0"}`}
+      ${collapsed ? "min-[1025px]:w-[60px]" : "min-[1025px]:w-[260px]"} w-[280px] max-w-[85vw]
+      ${mobileOpen ? "translate-x-0 shadow-2xl min-[1025px]:shadow-none" : "translate-x-full invisible min-[1025px]:visible min-[1025px]:translate-x-0"}`}
     >
       <div
-        className={`flex items-center gap-2.5 p-3.5 min-h-[62px] ${collapsed ? "justify-center" : ""}`}
+        className={`flex shrink-0 items-center gap-2.5 p-2 min-h-[62px] ${collapsed ? "justify-center" : ""}`}
       >
         {!collapsed && (
           <button
             type="button"
-            className="flex items-center gap-2.5 flex-1 min-w-0"
+            className="flex min-h-11 items-center gap-2.5 flex-1 min-w-0"
             onClick={() => location.reload()}
           >
             <span className="w-9 h-9 rounded-xl bg-[var(--accent)] grid place-items-center shrink-0">
@@ -75,18 +75,18 @@ export function Sidebar({
           type="button"
           aria-label={collapsed ? "باز کردن سایدبار" : "بستن سایدبار"}
           onClick={onToggle}
-          className="w-9 h-9 shrink-0 rounded-xl grid place-items-center text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
+          className="w-11 h-11 shrink-0 rounded-xl grid place-items-center text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
         >
           <Menu size={18} />
         </button>
       </div>
 
-      <div className="flex-1 overflow-y-auto px-3 pb-3">
+      <div className="flex min-h-0 flex-1 flex-col px-2 pb-3">
         <button
           type="button"
           onClick={onNewChat}
           aria-label={brand.newChatLabel}
-          className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl font-bold text-[13.5px]
+          className="w-full min-h-11 shrink-0 flex items-center justify-center gap-2 py-2.5 rounded-xl font-bold text-[13.5px]
             bg-[var(--accent)] text-[var(--bg-app)] shadow-[0_8px_20px_-8px_var(--accent-glow)]"
         >
           <Plus size={16} /> {!collapsed && brand.newChatLabel}
@@ -94,36 +94,43 @@ export function Sidebar({
 
         {!collapsed && (
           <>
-            <AccRow
-              icon={<Folder size={15} />}
-              label={brand.foldersLabel}
-              n={folders.length}
-              open={Boolean(openAcc["folders"])}
-              onClick={() => toggle("folders")}
-            />
-            {openAcc["folders"] &&
-              folders.map((f) => <Item key={f.id} icon={<Folder size={15} />} label={f.name} />)}
+            <div
+              data-scroll-region="history"
+              aria-label="تاریخچهٔ گفت‌وگوها"
+              tabIndex={0}
+              className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain thin-scrollbar"
+            >
+              <AccRow
+                icon={<Folder size={15} />}
+                label={brand.foldersLabel}
+                n={folders.length}
+                open={Boolean(openAcc["folders"])}
+                onClick={() => toggle("folders")}
+              />
+              {openAcc["folders"] &&
+                folders.map((f) => <Item key={f.id} icon={<Folder size={15} />} label={f.name} />)}
 
-            <AccRow
-              icon={<MessageCircle size={15} />}
-              label={brand.chatsLabel}
-              n={recentChats.length}
-              open={Boolean(openAcc["chats"])}
-              onClick={() => toggle("chats")}
-            />
-            {openAcc["chats"] &&
-              recentChats.map((c) => (
-                <Item
-                  key={c.id}
-                  icon={<MessageCircle size={15} />}
-                  label={c.title}
-                  meta={c.meta}
-                  active={c.id === activeChatId}
-                  onClick={() => onOpenChat(c.id)}
-                />
-              ))}
+              <AccRow
+                icon={<MessageCircle size={15} />}
+                label={brand.chatsLabel}
+                n={recentChats.length}
+                open={Boolean(openAcc["chats"])}
+                onClick={() => toggle("chats")}
+              />
+              {openAcc["chats"] &&
+                recentChats.map((c) => (
+                  <Item
+                    key={c.id}
+                    icon={<MessageCircle size={15} />}
+                    label={c.title}
+                    meta={c.meta}
+                    active={c.id === activeChatId}
+                    onClick={() => onOpenChat(c.id)}
+                  />
+                ))}
+            </div>
 
-            <nav className="mt-3">
+            <nav className="mt-3 shrink-0 border-t border-[var(--border-subtle)] pt-1">
               {navItems.map((n, i) => {
                 const I = navIcons[i] ?? Shield;
                 const open = Boolean(openNav[n.id]);
@@ -135,7 +142,7 @@ export function Sidebar({
                       onClick={() =>
                         n.children && setOpenNav((p) => ({ ...p, [n.id]: !p[n.id] }))
                       }
-                      className="w-full h-10 flex items-center gap-2.5 px-2.5 rounded-xl text-[13px] font-medium
+                      className="w-full h-11 flex items-center gap-2.5 px-2.5 rounded-xl text-[13px] font-medium
                       text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] whitespace-nowrap"
                     >
                       <I size={16} className="shrink-0 text-[var(--text-muted)]" />
@@ -157,7 +164,7 @@ export function Sidebar({
                         <button
                           key={s.id}
                           type="button"
-                          className="w-full h-10 ps-9 flex items-center rounded-xl text-[12.5px]
+                          className="w-full h-11 ps-9 flex items-center rounded-xl text-[12.5px]
                       text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] whitespace-nowrap truncate"
                         >
                           {s.label}
@@ -171,7 +178,7 @@ export function Sidebar({
         )}
       </div>
 
-      <div ref={usageRef} className="relative p-3 border-t border-[var(--border-subtle)]">
+      <div ref={usageRef} className="relative shrink-0 p-2 border-t border-[var(--border-subtle)]">
         <UsagePopover
           open={usageOpen}
           usage={usageQuota}
@@ -199,7 +206,7 @@ export function Sidebar({
             aria-label="وضعیت مصرف"
             aria-expanded={usageOpen}
             onClick={() => setUsageOpen((v) => !v)}
-            className={`relative w-10 h-10 shrink-0 grid place-items-center rounded-full hover:scale-105 transition-transform ${collapsed ? "" : "ms-auto"}`}
+            className={`relative w-11 h-11 shrink-0 grid place-items-center rounded-full hover:scale-105 transition-transform ${collapsed ? "" : "ms-auto"}`}
           >
             <svg viewBox="0 0 40 40" className="absolute inset-0 -rotate-90" aria-hidden="true">
               <circle
@@ -246,7 +253,7 @@ function AccRow({ icon, label, n, open, onClick }: AccRowProps) {
       type="button"
       onClick={onClick}
       aria-expanded={open}
-      className="w-full flex items-center gap-2 py-2 px-1 text-[12.5px] font-bold text-[var(--text-muted)]"
+      className="w-full min-h-11 flex items-center gap-2 py-2 px-1 text-[12.5px] font-bold text-[var(--text-muted)]"
     >
       {icon}
       <span>{label}</span>
@@ -272,7 +279,7 @@ function Item({ icon, label, meta, active, onClick }: ItemProps) {
       type="button"
       onClick={onClick}
       aria-current={active ? "true" : undefined}
-      className={`w-full h-10 flex items-center gap-2.5 px-2.5 rounded-xl text-[13px]
+      className={`w-full h-11 flex items-center gap-2.5 px-2.5 rounded-xl text-[13px]
       ${active ? "bg-[var(--bg-active)] font-bold text-[var(--text-primary)]" : "text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"}`}
     >
       <span className="shrink-0 text-[var(--text-muted)]">{icon}</span>
