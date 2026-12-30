@@ -1,4 +1,15 @@
-import { CheckSquare, FileSearch, HeartPulse, Menu, Moon, Sun, Timer } from "lucide-react";
+import {
+  CheckSquare,
+  FileSearch,
+  HeartPulse,
+  Menu,
+  Maximize2,
+  Minimize2,
+  Moon,
+  Sun,
+  Timer,
+  UserRound,
+} from "lucide-react";
 
 import type { TopBarStat } from "@/data/mock-data";
 import { toPersianDigits } from "@/lib/format";
@@ -12,6 +23,9 @@ interface TopBarProps {
   theme: "dark" | "light";
   onToggleTheme: () => void;
   onOpenSidebar: () => void;
+  focusMode: boolean;
+  onToggleFocus: () => void;
+  onOpenAccount: () => void;
 }
 
 export function TopBar({
@@ -21,6 +35,9 @@ export function TopBar({
   theme,
   onToggleTheme,
   onOpenSidebar,
+  focusMode,
+  onToggleFocus,
+  onOpenAccount,
 }: TopBarProps) {
   const weekly = `${toPersianDigits(weeklyDone)} از ${toPersianDigits(weeklyTotal)}`;
 
@@ -33,13 +50,11 @@ export function TopBar({
         type="button"
         aria-label="باز کردن سایدبار"
         onClick={onOpenSidebar}
-        className="min-[1025px]:hidden w-11 h-11 shrink-0 rounded-xl grid place-items-center border border-[var(--border-subtle)]"
+        className={`${focusMode ? "" : "min-[1025px]:hidden"} w-11 h-11 shrink-0 rounded-xl grid place-items-center border border-[var(--border-subtle)]`}
       >
         <Menu size={18} />
       </button>
-      <div
-        className="flex-1 min-w-0 flex flex-wrap items-center gap-2"
-      >
+      <div className="flex-1 min-w-0 flex flex-wrap items-center gap-2">
         {stats.map((s, i) => {
           const I = icons[i] ?? FileSearch;
           return (
@@ -76,6 +91,23 @@ export function TopBar({
           );
         })}
       </div>
+      <button
+        type="button"
+        aria-label="حساب کاربری"
+        onClick={onOpenAccount}
+        className={`${focusMode ? "" : "min-[1025px]:hidden"} w-11 h-11 shrink-0 rounded-xl grid place-items-center border border-[var(--border-subtle)]`}
+      >
+        <UserRound size={18} />
+      </button>
+      <button
+        type="button"
+        aria-label={focusMode ? "خروج از حالت تمرکز" : "حالت تمرکز"}
+        aria-pressed={focusMode}
+        onClick={onToggleFocus}
+        className="hidden min-[1025px]:grid w-11 h-11 shrink-0 rounded-xl place-items-center border border-[var(--border-subtle)]"
+      >
+        {focusMode ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
+      </button>
       <button
         type="button"
         aria-label="تغییر تم"
