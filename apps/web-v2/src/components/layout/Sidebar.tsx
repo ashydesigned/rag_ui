@@ -1,3 +1,4 @@
+import { BidiText } from "@/components/ui/BidiText";
 import {
   ChevronDown,
   ClipboardCheck,
@@ -90,10 +91,14 @@ export function Sidebar({
             className={`w-full h-11 flex items-center gap-2.5 rounded-xl text-[13px] font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] whitespace-nowrap ${isRail ? "justify-center" : "px-2.5"}`}
           >
             <I size={16} className="shrink-0 text-[var(--text-muted)]" />
-            {!isRail && <span className="truncate">{n.label}</span>}
+            {!isRail && (
+              <span className="truncate">
+                <BidiText text={n.label} />
+              </span>
+            )}
             {!isRail && n.badge && (
               <span className="ms-auto text-[10px] font-bold px-2 rounded-full bg-[var(--accent-soft)] text-[var(--text-primary)]">
-                {n.badge}
+                <BidiText text={n.badge} />
               </span>
             )}
             {!isRail && n.children && (
@@ -111,7 +116,7 @@ export function Sidebar({
                 className="w-full h-11 ps-9 flex items-center rounded-xl text-[12.5px]
                       text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] whitespace-nowrap truncate"
               >
-                {s.label}
+                <BidiText text={s.label} />
               </button>
             ))}
         </div>
@@ -145,7 +150,7 @@ export function Sidebar({
             </span>
             <span className="min-w-0 text-start">
               <p className="font-extrabold text-[14px] truncate">
-                {brand.title}
+                <BidiText text={brand.title} />
               </p>
               <p className="text-[10px] text-[var(--text-muted)] -mt-1">
                 ثروت‌سازِ هوشمند شما
@@ -171,7 +176,8 @@ export function Sidebar({
           className="w-full min-h-11 shrink-0 flex items-center justify-center gap-2 py-2.5 rounded-xl font-bold text-[13.5px]
             bg-[var(--accent)] text-[var(--bg-app)] shadow-[0_8px_20px_-8px_var(--accent-glow)]"
         >
-          <Plus size={16} /> {!collapsed && brand.newChatLabel}
+          <Plus size={16} />{" "}
+          {!collapsed && <BidiText text={brand.newChatLabel} />}
         </button>
 
         {collapsed ? (
@@ -257,17 +263,17 @@ export function Sidebar({
             <>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[12.5px] font-bold">
-                  {userProfile.name}
+                  <BidiText text={userProfile.name} />
                 </span>
                 <span className="block truncate text-[10px] text-[var(--text-muted)]">
-                  {userProfile.plan} · فعال
+                  <BidiText text={userProfile.plan} /> · فعال
                 </span>
               </span>
               <span
                 aria-hidden="true"
                 className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-[var(--border-subtle)] text-[10px] font-black num"
               >
-                {toPersianDigits(usageQuota.percent)}٪
+                <BidiText text={toPersianDigits(usageQuota.percent) + "٪"} />
               </span>
             </>
           )}
@@ -301,9 +307,11 @@ function AccRow({ icon, label, n, open, onClick }: AccRowProps) {
       className="w-full min-h-11 flex items-center gap-2 py-2 px-1 text-[12.5px] font-bold text-[var(--text-muted)]"
     >
       {icon}
-      <span>{label}</span>
+      <span>
+        <BidiText text={label} />
+      </span>
       <span className="ms-auto text-[10px] font-bold px-2 rounded-full bg-[var(--bg-elevated)] num">
-        {toPersianDigits(n)}
+        <BidiText text={toPersianDigits(n)} />
       </span>
       <ChevronDown
         size={14}
@@ -332,10 +340,12 @@ function Item({ icon, label, meta, active, onClick }: ItemProps) {
     >
       <span className="shrink-0 text-[var(--text-muted)]">{icon}</span>
       <span className="min-w-0 text-start">
-        <span className="block truncate whitespace-nowrap">{label}</span>
+        <span className="block truncate whitespace-nowrap">
+          <BidiText text={label} />
+        </span>
         {meta && (
           <span className="block text-[10px] text-[var(--text-muted)] -mt-1 num">
-            {meta}
+            <BidiText text={meta} />
           </span>
         )}
       </span>
