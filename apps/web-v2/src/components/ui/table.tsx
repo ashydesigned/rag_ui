@@ -4,8 +4,8 @@ import { cn } from "@/lib/utils";
 
 const Table = React.forwardRef<HTMLTableElement, React.HTMLAttributes<HTMLTableElement>>(
   ({ className, ...props }, ref) => (
-    <div className="relative w-full overflow-auto">
-      <table ref={ref} className={cn("w-full caption-bottom text-sm", className)} {...props} />
+    <div data-scroll-region="table" className="relative min-w-0 w-full max-w-full max-sm:overflow-x-auto max-sm:overscroll-x-contain max-sm:overflow-y-hidden">
+      <table ref={ref} className={cn("w-full caption-bottom text-sm wrap-anywhere sm:table-fixed", className)} {...props} />
     </div>
   ),
 );
