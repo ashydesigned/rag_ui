@@ -1,3 +1,4 @@
+import { BidiText } from "@/components/ui/BidiText";
 import {
   AlertTriangle,
   CalendarClock,
@@ -20,7 +21,10 @@ interface DebtCardProps {
   onSelect: (optionId: string) => void;
 }
 
-export function DebtClassificationCard({ selectedId, onSelect }: DebtCardProps) {
+export function DebtClassificationCard({
+  selectedId,
+  onSelect,
+}: DebtCardProps) {
   return (
     <div className="mt-3 rounded-2xl border border-[var(--border-subtle)] overflow-clip bg-[var(--bg-elevated)]">
       <div className="flex flex-wrap items-center gap-2.5 p-3.5 border-b border-dashed border-[var(--border-strong)]">
@@ -28,17 +32,24 @@ export function DebtClassificationCard({ selectedId, onSelect }: DebtCardProps) 
           <AlertTriangle size={17} />
         </span>
         <div className="min-w-0">
-          <p className="text-[13px] font-extrabold">بدهی ۱۰۰ میلیون تومانی</p>
+          <p className="text-[13px] font-extrabold">
+            <BidiText text="بدهی ۱۰۰ میلیون تومانی" />
+          </p>
           <p className="text-[10.5px] text-[var(--text-muted)]">
             دستهٔ این بدهی را مشخص کن تا برنامهٔ دقیق بسازم
           </p>
         </div>
         <div className="ms-auto max-w-full wrap-anywhere text-end">
-          <b className="block text-[16px] font-black num">۱۰۰,۰۰۰,۰۰۰</b>
+          <b className="block text-[16px] font-black num">
+            <BidiText text="100,000,000" />
+          </b>
           <span className="text-[10px] text-[var(--text-muted)]">تومان</span>
         </div>
       </div>
-      <div className="grid grid-cols-2 gap-2 p-3.5 max-sm:grid-cols-1">
+      <div
+        data-card-grid="debt"
+        className="grid min-w-0 grid-cols-1 gap-2 p-3.5 sm:grid-cols-2"
+      >
         {debtCard.options.map((option, i) => {
           const Icon = optIcons[i] ?? UserRound;
           const selected = selectedId === option.id;
@@ -49,7 +60,7 @@ export function DebtClassificationCard({ selectedId, onSelect }: DebtCardProps) 
               aria-pressed={selected}
               disabled={selectedId !== undefined && !selected}
               onClick={() => onSelect(option.id)}
-              className={`flex min-h-11 items-center gap-2 px-3 py-2.5 rounded-xl text-[12.5px] font-bold border
+              className={`flex min-w-0 min-h-11 items-center gap-2 px-3 py-2.5 rounded-xl text-[12.5px] font-bold border
               transition-all disabled:pointer-events-none disabled:opacity-45 ${
                 selected
                   ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text-primary)]"
@@ -57,7 +68,9 @@ export function DebtClassificationCard({ selectedId, onSelect }: DebtCardProps) 
               }`}
             >
               <Icon size={15} className="shrink-0" />
-              <span>{option.label}</span>
+              <span className="min-w-0 wrap-anywhere">
+                <BidiText text={option.label} />
+              </span>
               {selected && <Check size={14} className="ms-auto shrink-0" />}
             </button>
           );
@@ -75,9 +88,11 @@ interface PriorityCardProps {
 export function WeeklyPriorityCard({ added, onToggle }: PriorityCardProps) {
   return (
     <div className="mt-3 rounded-2xl border border-[var(--border-subtle)] p-4 bg-[var(--bg-elevated)]">
-      <p className="text-[13px] font-extrabold mb-1">{priorityCard.title}</p>
+      <p className="text-[13px] font-extrabold mb-1">
+        <BidiText text={priorityCard.title} />
+      </p>
       <p className="text-[12.5px] text-[var(--text-secondary)] leading-7 num">
-        {priorityCard.body}
+        <BidiText text={priorityCard.body} />
       </p>
       <button
         type="button"
@@ -92,11 +107,13 @@ export function WeeklyPriorityCard({ added, onToggle }: PriorityCardProps) {
       >
         {added ? (
           <>
-            <Check size={15} /> {stripMark(priorityCard.addedLabel)}
+            <Check size={15} />{" "}
+            <BidiText text={stripMark(priorityCard.addedLabel)} />
           </>
         ) : (
           <>
-            <Plus size={15} /> {stripMark(priorityCard.addLabel)}
+            <Plus size={15} />{" "}
+            <BidiText text={stripMark(priorityCard.addLabel)} />
           </>
         )}
       </button>
