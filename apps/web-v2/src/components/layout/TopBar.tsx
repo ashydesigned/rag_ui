@@ -23,7 +23,8 @@ interface TopBarProps {
   weeklyTotal: number;
   theme: "dark" | "light";
   onToggleTheme: () => void;
-  onOpenSidebar: () => void;
+  onOpenSidebar: (opener: HTMLButtonElement) => void;
+  sidebarOpen: boolean;
   focusMode: boolean;
   onToggleFocus: () => void;
   onOpenAccount: () => void;
@@ -36,6 +37,7 @@ export function TopBar({
   theme,
   onToggleTheme,
   onOpenSidebar,
+  sidebarOpen,
   focusMode,
   onToggleFocus,
   onOpenAccount,
@@ -50,7 +52,9 @@ export function TopBar({
       <button
         type="button"
         aria-label="باز کردن سایدبار"
-        onClick={onOpenSidebar}
+        aria-controls="app-sidebar"
+        aria-expanded={sidebarOpen}
+        onClick={(event) => onOpenSidebar(event.currentTarget)}
         className={`${focusMode ? "" : "min-[1025px]:hidden"} w-11 h-11 shrink-0 rounded-xl grid place-items-center border border-[var(--border-subtle)]`}
       >
         <Menu size={18} />
@@ -62,6 +66,9 @@ export function TopBar({
             <button
               key={s.id}
               type="button"
+              aria-label={[s.label, s.id === "weekly" ? weekly : s.value]
+                .filter(Boolean)
+                .join("، ")}
               className="max-w-full min-h-11 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-semibold
               bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[var(--accent)]
               hover:text-[var(--text-primary)] transition-colors text-start wrap-anywhere"
