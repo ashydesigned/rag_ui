@@ -1,3 +1,4 @@
+import { BidiText } from "@/components/ui/BidiText";
 import {
   CheckSquare,
   FileSearch,
@@ -68,23 +69,33 @@ export function TopBar({
               <I size={14} className="shrink-0" />
               {s.id === "weekly" ? (
                 <>
-                  <span className="hidden sm:inline">{s.label}</span>
-                  <b className="font-extrabold num">{weekly}</b>
+                  <span className="hidden sm:inline">
+                    <BidiText text={s.label} />
+                  </span>
+                  <b className="font-extrabold num">
+                    <BidiText text={weekly} />
+                  </b>
                 </>
               ) : s.id === "priority" || s.id === "review" ? (
                 <span>
-                  {s.label}
+                  <BidiText text={s.label} />
                   {s.value && (
                     <>
                       {" · "}
-                      <b className="font-extrabold">{s.value}</b>
+                      <b className="font-extrabold">
+                        {s.value !== undefined && <BidiText text={s.value} />}
+                      </b>
                     </>
                   )}
                 </span>
               ) : (
                 <>
-                  <span className="hidden sm:inline">{s.label}</span>
-                  <b className="font-extrabold num">{s.value}</b>
+                  <span className="hidden sm:inline">
+                    <BidiText text={s.label} />
+                  </span>
+                  <b className="font-extrabold num">
+                    {s.value !== undefined && <BidiText text={s.value} />}
+                  </b>
                 </>
               )}
             </button>
