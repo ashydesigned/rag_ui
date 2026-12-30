@@ -6,8 +6,6 @@ import {
   Menu,
   Maximize2,
   Minimize2,
-  Moon,
-  Sun,
   Timer,
   UserRound,
 } from "lucide-react";
@@ -15,14 +13,17 @@ import {
 import type { TopBarStat } from "@/data/mock-data";
 import { toPersianDigits } from "@/lib/format";
 
-const icons = [HeartPulse, Timer, CheckSquare, FileSearch];
+const icons = {
+  health: HeartPulse,
+  priority: Timer,
+  weekly: CheckSquare,
+  review: FileSearch,
+};
 
 interface TopBarProps {
   stats: TopBarStat[];
   weeklyDone: number;
   weeklyTotal: number;
-  theme: "dark" | "light";
-  onToggleTheme: () => void;
   onOpenSidebar: (opener: HTMLButtonElement) => void;
   sidebarOpen: boolean;
   focusMode: boolean;
@@ -34,8 +35,6 @@ export function TopBar({
   stats,
   weeklyDone,
   weeklyTotal,
-  theme,
-  onToggleTheme,
   onOpenSidebar,
   sidebarOpen,
   focusMode,
@@ -57,11 +56,11 @@ export function TopBar({
         onClick={(event) => onOpenSidebar(event.currentTarget)}
         className={`${focusMode ? "" : "min-[1025px]:hidden"} w-11 h-11 shrink-0 rounded-xl grid place-items-center border border-[var(--border-subtle)]`}
       >
-        <Menu size={18} />
+        <Menu size={18} strokeWidth={1.85} />
       </button>
       <div className="flex-1 min-w-0 flex flex-wrap items-center gap-2">
-        {stats.map((s, i) => {
-          const I = icons[i] ?? FileSearch;
+        {stats.map((s) => {
+          const I = icons[s.id];
           return (
             <button
               key={s.id}
@@ -73,7 +72,11 @@ export function TopBar({
               bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[var(--accent)]
               hover:text-[var(--text-primary)] transition-colors text-start wrap-anywhere"
             >
-              <I size={14} className="shrink-0" />
+              <I
+                size={14}
+                strokeWidth={1.85}
+                className={`shrink-0 ${s.id === "weekly" ? "text-[var(--p4-success)]" : "text-[var(--p4-primary)]"}`}
+              />
               {s.id === "weekly" ? (
                 <>
                   <span className="hidden sm:inline">
@@ -115,7 +118,7 @@ export function TopBar({
         onClick={onOpenAccount}
         className={`${focusMode ? "" : "min-[1025px]:hidden"} w-11 h-11 shrink-0 rounded-xl grid place-items-center border border-[var(--border-subtle)]`}
       >
-        <UserRound size={18} />
+        <UserRound size={18} strokeWidth={1.85} />
       </button>
       <button
         type="button"
@@ -124,16 +127,11 @@ export function TopBar({
         onClick={onToggleFocus}
         className="hidden min-[1025px]:grid w-11 h-11 shrink-0 rounded-xl place-items-center border border-[var(--border-subtle)]"
       >
-        {focusMode ? <Minimize2 size={18} /> : <Maximize2 size={18} />}
-      </button>
-      <button
-        type="button"
-        aria-label="تغییر تم"
-        onClick={onToggleTheme}
-        className="w-11 h-11 shrink-0 rounded-xl grid place-items-center border border-[var(--border-subtle)]
-          text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:rotate-12 transition-transform"
-      >
-        {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
+        {focusMode ? (
+          <Minimize2 size={18} strokeWidth={1.85} />
+        ) : (
+          <Maximize2 size={18} strokeWidth={1.85} />
+        )}
       </button>
     </header>
   );
