@@ -1,3 +1,4 @@
+import type { CurrentPriority } from "@/lib/assessment-state";
 import { BidiText } from "@/components/ui/BidiText";
 import {
   AlertTriangle,
@@ -29,7 +30,7 @@ export function DebtClassificationCard({
     <div className="mt-3 rounded-2xl border border-[var(--border-subtle)] overflow-clip bg-[var(--bg-elevated)]">
       <div className="flex flex-wrap items-center gap-2.5 p-3.5 border-b border-dashed border-[var(--border-strong)]">
         <span className="w-9 h-9 rounded-xl bg-[var(--accent-soft)] text-[var(--text-primary)] grid place-items-center shrink-0">
-          <AlertTriangle size={17} />
+          <AlertTriangle size={17} strokeWidth={1.85} />
         </span>
         <div className="min-w-0">
           <p className="text-[13px] font-extrabold">
@@ -67,11 +68,17 @@ export function DebtClassificationCard({
                   : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent)]"
               }`}
             >
-              <Icon size={15} className="shrink-0" />
+              <Icon size={15} strokeWidth={1.85} className="shrink-0" />
               <span className="min-w-0 wrap-anywhere">
                 <BidiText text={option.label} />
               </span>
-              {selected && <Check size={14} className="ms-auto shrink-0" />}
+              {selected && (
+                <Check
+                  size={14}
+                  strokeWidth={1.85}
+                  className="ms-auto shrink-0"
+                />
+              )}
             </button>
           );
         })}
@@ -81,18 +88,23 @@ export function DebtClassificationCard({
 }
 
 interface PriorityCardProps {
+  priority: CurrentPriority;
   added: boolean;
   onToggle: () => void;
 }
 
-export function WeeklyPriorityCard({ added, onToggle }: PriorityCardProps) {
+export function WeeklyPriorityCard({
+  priority,
+  added,
+  onToggle,
+}: PriorityCardProps) {
   return (
     <div className="mt-3 rounded-2xl border border-[var(--border-subtle)] p-4 bg-[var(--bg-elevated)]">
       <p className="text-[13px] font-extrabold mb-1">
-        <BidiText text={priorityCard.title} />
+        <BidiText text={priorityCard.title + " · " + priority.label} />
       </p>
       <p className="text-[12.5px] text-[var(--text-secondary)] leading-7 num">
-        <BidiText text={priorityCard.body} />
+        <BidiText text={priority.detail} />
       </p>
       <button
         type="button"
@@ -101,18 +113,22 @@ export function WeeklyPriorityCard({ added, onToggle }: PriorityCardProps) {
         className={`mt-3 w-full min-h-11 py-2.5 rounded-xl text-[13px] font-bold flex items-center justify-center gap-2 transition-all
         ${
           added
-            ? "bg-[var(--accent-soft)] text-[var(--text-primary)] border border-[var(--border-strong)]"
-            : "bg-[var(--accent)] text-[var(--bg-app)] hover:opacity-90"
+            ? "bg-emerald-50 text-[var(--text-primary)] border border-[var(--p4-success)]"
+            : "bg-[var(--accent)] text-[var(--accent-contrast)] hover:opacity-90"
         }`}
       >
         {added ? (
           <>
-            <Check size={15} />{" "}
+            <Check
+              size={15}
+              strokeWidth={1.85}
+              className="text-[var(--p4-success)]"
+            />{" "}
             <BidiText text={stripMark(priorityCard.addedLabel)} />
           </>
         ) : (
           <>
-            <Plus size={15} />{" "}
+            <Plus size={15} strokeWidth={1.85} />{" "}
             <BidiText text={stripMark(priorityCard.addLabel)} />
           </>
         )}
