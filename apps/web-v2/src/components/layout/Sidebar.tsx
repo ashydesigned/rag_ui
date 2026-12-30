@@ -43,8 +43,8 @@ interface SidebarProps {
   chats?: readonly RecentChat[];
   profile?: UserProfile;
   onOpenAccount: () => void;
-  onOpenAssessment: () => void;
-  assessmentActive: boolean;
+  onOpenAssessment: (id: string) => void;
+  assessmentActive: string | null;
   activeChatId: string | null;
   onToggle: () => void;
   onNewChat: () => void;
@@ -97,7 +97,11 @@ export function Sidebar({
             }}
             className={`w-full h-11 flex items-center gap-2.5 rounded-xl text-[13px] font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] whitespace-nowrap ${isRail ? "justify-center" : "px-2.5"}`}
           >
-            <I size={16} className="shrink-0 text-[var(--text-muted)]" />
+            <I
+              size={16}
+              strokeWidth={1.85}
+              className="shrink-0 text-[var(--text-muted)]"
+            />
             {!isRail && (
               <span className="truncate">
                 <BidiText text={n.label} />
@@ -111,6 +115,7 @@ export function Sidebar({
             {!isRail && n.children && (
               <ChevronDown
                 size={14}
+                strokeWidth={1.85}
                 className={`ms-auto shrink-0 transition-transform ${open ? "rotate-180" : ""}`}
               />
             )}
@@ -120,18 +125,19 @@ export function Sidebar({
               <button
                 key={s.id}
                 type="button"
-                {...(s.id === "health-test"
+                {...(n.id === "assessments"
                   ? {
                       onClick: () => {
-                        onOpenAssessment();
+                        onOpenAssessment(s.id);
                         closeCompactMenu();
                       },
-                      "aria-current": assessmentActive
-                        ? ("page" as const)
-                        : undefined,
+                      "aria-current":
+                        assessmentActive === s.id
+                          ? ("page" as const)
+                          : undefined,
                     }
                   : {})}
-                className={`w-full h-11 ps-9 flex items-center rounded-xl text-[12.5px] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] whitespace-nowrap truncate ${s.id === "health-test" && assessmentActive ? "bg-[var(--accent-soft)] font-bold" : ""}`}
+                className={`w-full h-11 ps-9 flex items-center rounded-xl text-[12.5px] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] whitespace-nowrap truncate ${n.id === "assessments" && assessmentActive === s.id ? "bg-[var(--accent-soft)] font-bold" : ""}`}
               >
                 <BidiText text={s.label} />
               </button>
@@ -164,7 +170,11 @@ export function Sidebar({
             onClick={() => location.reload()}
           >
             <span className="w-9 h-9 rounded-xl bg-[var(--accent)] grid place-items-center shrink-0">
-              <Shield size={18} className="text-[var(--bg-app)]" />
+              <Shield
+                size={18}
+                strokeWidth={1.85}
+                className="text-[var(--bg-app)]"
+              />
             </span>
             <span className="min-w-0 text-start">
               <p className="font-extrabold text-[14px] truncate">
@@ -183,7 +193,7 @@ export function Sidebar({
           onClick={onToggle}
           className="w-11 h-11 shrink-0 rounded-xl grid place-items-center text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
         >
-          <Menu size={18} />
+          <Menu size={18} strokeWidth={1.85} />
         </button>
       </div>
 
@@ -195,7 +205,7 @@ export function Sidebar({
           className="w-full min-h-11 shrink-0 flex items-center justify-center gap-2 py-2.5 rounded-xl font-bold text-[13.5px]
             bg-[var(--accent)] text-[var(--bg-app)] shadow-[0_8px_20px_-8px_var(--accent-glow)]"
         >
-          <Plus size={16} />{" "}
+          <Plus size={16} strokeWidth={1.85} />{" "}
           {!collapsed && <BidiText text={brand.newChatLabel} />}
         </button>
 
@@ -209,7 +219,7 @@ export function Sidebar({
             className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-y-contain thin-scrollbar"
           >
             <AccRow
-              icon={<Folder size={15} />}
+              icon={<Folder size={15} strokeWidth={1.85} />}
               label={brand.foldersLabel}
               n={folders.length}
               open={Boolean(openAcc["folders"])}
@@ -217,11 +227,15 @@ export function Sidebar({
             />
             {openAcc["folders"] &&
               folders.map((f) => (
-                <Item key={f.id} icon={<Folder size={15} />} label={f.name} />
+                <Item
+                  key={f.id}
+                  icon={<Folder size={15} strokeWidth={1.85} />}
+                  label={f.name}
+                />
               ))}
 
             <AccRow
-              icon={<MessageCircle size={15} />}
+              icon={<MessageCircle size={15} strokeWidth={1.85} />}
               label={brand.chatsLabel}
               n={chats.length}
               open={Boolean(openAcc["chats"])}
@@ -231,7 +245,7 @@ export function Sidebar({
               chats.map((c) => (
                 <Item
                   key={c.id}
-                  icon={<MessageCircle size={15} />}
+                  icon={<MessageCircle size={15} strokeWidth={1.85} />}
                   label={c.title}
                   meta={c.meta}
                   active={c.id === activeChatId}
@@ -252,7 +266,7 @@ export function Sidebar({
             onClick={() => setCompactMenuOpen(true)}
             className="hidden [@media(max-height:520px)]:flex w-full h-11 items-center justify-center gap-2 rounded-xl hover:bg-[var(--bg-hover)]"
           >
-            <LayoutDashboard size={16} />
+            <LayoutDashboard size={16} strokeWidth={1.85} />
             {!collapsed && "منوی مالی"}
           </button>
           <div className="[@media(max-height:520px)]:hidden">
@@ -274,7 +288,7 @@ export function Sidebar({
         >
           <span
             aria-hidden="true"
-            className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-linear-to-br from-neutral-600 to-neutral-800 text-xs font-bold text-white"
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[var(--p4-primary)] text-xs font-bold text-white"
           >
             {profile.initials}
           </span>
@@ -334,6 +348,7 @@ function AccRow({ icon, label, n, open, onClick }: AccRowProps) {
       </span>
       <ChevronDown
         size={14}
+        strokeWidth={1.85}
         className={`transition-transform ${open ? "rotate-180" : ""}`}
       />
     </button>
