@@ -32,8 +32,8 @@ describe("BUG-26: stable sidebar", () => {
     const { rerender } = render(<AppShell chats={[]} />);
     const shell = screen.getByRole("complementary");
     const history = shell.querySelector('[data-scroll-region="history"]')!;
-    const finance = shell.querySelector("[data-sidebar-financial]")!;
-    const account = shell.querySelector("[data-sidebar-account]")!;
+    const finance = shell.querySelector<HTMLElement>("[data-sidebar-financial]")!;
+    const account = shell.querySelector<HTMLElement>("[data-sidebar-account]")!;
     expect(history).toHaveClass("min-h-0", "flex-1", "overflow-y-auto");
     expect(finance).toHaveClass("shrink-0");
     expect(account).toHaveClass("shrink-0");
