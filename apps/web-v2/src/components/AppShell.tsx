@@ -1,6 +1,13 @@
 import { BidiText } from "@/components/ui/BidiText";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { AssessmentCatalogView } from "@/components/assessment/AssessmentCatalogView";
+import {
+  assessmentHeaderStats,
+  currentPriority,
+  latestAssessment,
+  visibleAssessments,
+} from "@/lib/assessment-state";
 import { AssessmentResultView } from "@/components/assessment/AssessmentResultView";
 import { ChatView } from "@/components/chat/ChatView";
 import { Sidebar } from "@/components/layout/Sidebar";
@@ -9,7 +16,8 @@ import { EditableSection } from "@/components/ui/EditableSection";
 import { UnifiedModal } from "@/components/ui/UnifiedModal";
 import { toPersianDigits } from "@/lib/format";
 import {
-  topBarStats,
+  assessmentCatalog,
+  samplePriorityInputs,
   weeklyActions,
   userProfile,
   profileEditGuide,
@@ -19,20 +27,24 @@ import {
 import { useChat } from "@/hooks/use-chat";
 import { useIsMobile } from "@/hooks/use-mobile";
 
-type Theme = "dark" | "light";
 export const SIDEBAR_PREFERENCE_KEY = "rag-ui.sidebar.collapsed";
 
 /** Top-level shell: owns shared state and the only main vertical scroll region. */
 export function AppShell({ chats }: { chats?: readonly RecentChat[] } = {}) {
-  const [theme, setTheme] = useState<Theme>("dark");
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [focusMode, setFocusMode] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [profile, setProfile] = useState(userProfile);
   const [priorityAdded, setPriorityAdded] = useState(false);
-  const [view, setView] = useState<"chat" | "assessment">("chat");
+  const [view, setView] = useState<"chat" | "assessment" | "catalog">("chat");
   const assessmentReturnScroll = useRef(0);
+  const [assessmentId, setAssessmentId] = useState("health-test");
+  const latest = latestAssessment(assessmentCatalog);
+  const priority = currentPriority(samplePriorityInputs, latest);
+  const selectedAssessment = visibleAssessments(assessmentCatalog).find(
+    (entry) => entry.id === assessmentId,
+  );
   const isMobile = useIsMobile();
   const drawerMode = isMobile || focusMode;
   const chat = useChat();
@@ -68,21 +80,29 @@ export function AppShell({ chats }: { chats?: readonly RecentChat[] } = {}) {
     }
   };
 
-  const openAssessment = () => {
-    if (view === "assessment") return;
-    rememberScroll();
-    assessmentReturnScroll.current = mainRef.current?.scrollTop ?? 0;
-    setView("assessment");
+  const openAssessment = (id: string) => {
+    if (view === "chat") {
+      rememberScroll();
+      assessmentReturnScroll.current = mainRef.current?.scrollTop ?? 0;
+    }
+    if (id === "assessment-catalog") {
+      setView("catalog");
+    } else if (
+      visibleAssessments(assessmentCatalog).some((entry) => entry.id === id)
+    ) {
+      setAssessmentId(id);
+      setView("assessment");
+    }
   };
   const returnToChat = () => {
-    if (view === "assessment") {
+    if (view !== "chat") {
       restoreScroll.current = assessmentReturnScroll.current;
       setView("chat");
     }
   };
   useEffect(() => {
-    if (view === "assessment" && mainRef.current) mainRef.current.scrollTop = 0;
-  }, [view]);
+    if (view !== "chat" && mainRef.current) mainRef.current.scrollTop = 0;
+  }, [view, assessmentId]);
 
   const handleMainScroll = () => {
     if (view !== "chat") return;
@@ -92,11 +112,6 @@ export function AppShell({ chats }: { chats?: readonly RecentChat[] } = {}) {
         main.scrollHeight - main.clientHeight - main.scrollTop <= 32;
     }
   };
-
-  useEffect(() => {
-    document.documentElement.classList.toggle("dark", theme === "dark");
-    document.documentElement.classList.toggle("light", theme === "light");
-  }, [theme]);
 
   // Read after hydration; mobile and focus mode never overwrite the desktop choice.
   useEffect(() => {
@@ -191,9 +206,15 @@ export function AppShell({ chats }: { chats?: readonly RecentChat[] } = {}) {
         onOpenAccount={() => setAccountOpen(true)}
         profile={profile}
         onOpenAssessment={openAssessment}
-        assessmentActive={view === "assessment"}
+        assessmentActive={
+          view === "catalog"
+            ? "assessment-catalog"
+            : view === "assessment"
+              ? assessmentId
+              : null
+        }
         mobileOpen={mobileOpen}
-        activeChatId={chat.activeChatId}
+        activeChatId={view === "chat" ? chat.activeChatId : null}
         onToggle={() => (drawerMode ? closeMobile() : toggleDesktopSidebar())}
         onNewChat={() => {
           rememberScroll();
@@ -225,30 +246,38 @@ export function AppShell({ chats }: { chats?: readonly RecentChat[] } = {}) {
         className="flex min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-y-contain no-scrollbar"
       >
         <TopBar
-          stats={view === "assessment" ? [] : topBarStats}
+          stats={view === "chat" ? assessmentHeaderStats(latest, priority) : []}
           weeklyDone={Math.min(
             weeklyActions.done + (priorityAdded ? 1 : 0),
             weeklyActions.total,
           )}
           weeklyTotal={weeklyActions.total}
-          theme={theme}
-          onToggleTheme={() =>
-            setTheme((t) => (t === "dark" ? "light" : "dark"))
-          }
           onOpenSidebar={openMobile}
           sidebarOpen={drawerMode && mobileOpen}
           focusMode={focusMode}
           onToggleFocus={() => setFocusMode((value) => !value)}
           onOpenAccount={() => setAccountOpen(true)}
         />
-        {view === "assessment" && (
-          <AssessmentResultView onBack={returnToChat} />
+        {view === "assessment" && selectedAssessment && (
+          <AssessmentResultView
+            entry={selectedAssessment}
+            onBack={returnToChat}
+          />
+        )}
+        {view === "catalog" && (
+          <AssessmentCatalogView
+            entries={assessmentCatalog}
+            onSelect={openAssessment}
+            onBack={returnToChat}
+          />
         )}
         <div
           className={view === "chat" ? "contents" : "hidden"}
           aria-hidden={view !== "chat"}
         >
           <ChatView
+            latestAssessment={latest}
+            priority={priority}
             messages={chat.messages}
             isTyping={chat.isTyping}
             debtChoices={chat.debtChoices}
