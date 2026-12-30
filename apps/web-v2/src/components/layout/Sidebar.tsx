@@ -21,6 +21,7 @@ import {
   usageQuota,
   userProfile,
   type RecentChat,
+  type UserProfile,
 } from "@/data/mock-data";
 import { toPersianDigits } from "@/lib/format";
 import { UnifiedModal } from "@/components/ui/UnifiedModal";
@@ -40,6 +41,7 @@ interface SidebarProps {
   drawerMode: boolean;
   focusMode: boolean;
   chats?: readonly RecentChat[];
+  profile?: UserProfile;
   onOpenAccount: () => void;
   activeChatId: string | null;
   onToggle: () => void;
@@ -53,6 +55,7 @@ export function Sidebar({
   drawerMode,
   focusMode,
   chats = recentChats,
+  profile = userProfile,
   onOpenAccount,
   activeChatId,
   onToggle,
@@ -251,7 +254,7 @@ export function Sidebar({
         <button
           type="button"
           aria-label="حساب کاربری"
-          title={collapsed ? userProfile.name : undefined}
+          title={collapsed ? profile.name : undefined}
           onClick={onOpenAccount}
           className={`flex min-h-11 w-full items-center gap-2 rounded-xl hover:bg-[var(--bg-hover)] ${collapsed ? "justify-center" : "text-start"}`}
         >
@@ -259,16 +262,16 @@ export function Sidebar({
             aria-hidden="true"
             className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-linear-to-br from-neutral-600 to-neutral-800 text-xs font-bold text-white"
           >
-            {userProfile.initials}
+            {profile.initials}
           </span>
           {!collapsed && (
             <>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[12.5px] font-bold">
-                  <BidiText text={userProfile.name} />
+                  <BidiText text={profile.name} />
                 </span>
                 <span className="block truncate text-[10px] text-[var(--text-muted)]">
-                  <BidiText text={userProfile.plan} /> · فعال
+                  <BidiText text={profile.plan} /> · فعال
                 </span>
               </span>
               <span
