@@ -146,6 +146,7 @@ export const navItems: NavItem[] = [
     label: "آزمون‌ها و ارزیابی",
     icon: "clipboard",
     children: [
+      { id: "assessment-catalog", label: "فهرست آزمون‌ها" },
       { id: "quick-check", label: "سنجش سریع ۹۰ثانیه‌ای" },
       { id: "health-test", label: "آزمون سلامت مالی" },
     ],
@@ -165,22 +166,13 @@ export const navItems: NavItem[] = [
 /** Weekly actions are shared between the top bar and the chat's priority card. */
 export const weeklyActions = { done: 2, total: 5 };
 
-export const topBarStats: TopBarStat[] = [
-  { id: "health", label: "سلامت مالی", value: "۷۰", sparkline: [52, 55, 54, 60, 63, 62, 70] },
-  { id: "priority", label: "اولویت فعلی", value: "تکمیل صندوق اضطراری" },
-  { id: "weekly", label: "اقدام‌های هفته" },
-  { id: "review", label: "بررسی وضعیت" },
-];
-
 export const welcome = {
   headline: "به دستیار هوشمند مالی خوش آمدید",
   subtitle:
     "دربارهٔ بدهی، پس‌انداز و هزینه‌هایتان بپرسید تا با هم یک برنامهٔ روشن و قابل‌اجرا بسازیم.",
   quickStartLabel: "شروع سریع",
   stats: [
-    { id: "s1", value: "۷۰", label: "امتیاز سلامت مالی" },
-    { id: "s2", value: "۱۲+", label: "گفت‌وگوی موفق" },
-    { id: "s3", value: "۲۸٪", label: "رشد پس‌انداز" },
+    { id: "s2", value: String(recentChats.length), label: "گفت‌وگوهای نمونه" },
   ] satisfies WelcomeStat[],
 };
 
@@ -225,7 +217,7 @@ export const quickPrompts: QuickPrompt[] = [
     icon: "chart",
     prompt: "وضعیت مالی من را ارزیابی کن.",
     reply: {
-      text: "امتیاز سلامت مالی شما ۷۰ از ۱۰۰ است. نقطهٔ قوت: نظم در پرداخت اقساط. نقطهٔ قابل‌بهبود: صندوق اضطراری که هنوز به سه ماه هزینه نرسیده است.",
+      text: "در نتیجهٔ نمونه، خلاصهٔ ارزیابی سلامت مالی در بخش آزمون‌ها قابل مشاهده است. برای دیدن نتیجهٔ واقعی باید آزمون را تکمیل کنید.",
       card: "priority",
     },
   },
@@ -287,8 +279,7 @@ export const debtCard = {
 };
 
 export const priorityCard = {
-  title: "🎯 اولویت فوری این هفته",
-  body: "۱,۵۰۰,۰۰۰ تومان به صندوق اضطراری واریز کنید تا به ۵۰٪ از هدف سه‌ماهه برسید.",
+  title: "اولویت فعلی (نمونه)",
   addLabel: "+ افزودن به اقدام‌های هفته",
   addedLabel: "✓ به اقدام‌های هفته اضافه شد",
 };
@@ -346,4 +337,32 @@ export const sampleAssessmentResult: AssessmentResult = {
       "تکمیل اطلاعات صندوق اضطراری و مرور دوبارهٔ نتیجه پس از ثبت تغییرات.",
     ] },
   ],
+};
+
+/** Catalog entries and financial inputs are sample state, not a live user record. */
+export type AssessmentEntry = {
+  id: string;
+  title: string;
+  kind: "assessment" | "single-question";
+} & (
+  | { status: "not-started"; result: null }
+  | { status: "completed"; result: AssessmentResult; completedAt: string }
+);
+
+export const assessmentCatalog: readonly AssessmentEntry[] = [
+  { id: "quick-check", title: "سنجش سریع ۹۰ثانیه‌ای", kind: "assessment", status: "not-started", result: null },
+  { id: "health-test", title: "آزمون سلامت مالی", kind: "assessment", status: "completed", result: sampleAssessmentResult, completedAt: "2026-12-28" },
+  { id: "self-check", title: "خودارزیابی تک‌سؤالی", kind: "single-question", status: "not-started", result: null },
+];
+
+export interface PriorityInputs {
+  cashBalanceToman: number | null;
+  emergencyBalanceToman: number | null;
+  emergencyTargetToman: number | null;
+}
+
+export const samplePriorityInputs: PriorityInputs = {
+  cashBalanceToman: 2_400_000,
+  emergencyBalanceToman: 15_000_000,
+  emergencyTargetToman: 30_000_000,
 };
