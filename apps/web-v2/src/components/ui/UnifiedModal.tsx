@@ -1,6 +1,7 @@
-import React, { useEffect, useId, useRef } from 'react';
-import { createPortal } from 'react-dom';
-import { X } from 'lucide-react';
+import { BidiText } from "@/components/ui/BidiText";
+import React, { useEffect, useId, useRef } from "react";
+import { createPortal } from "react-dom";
+import { X } from "lucide-react";
 
 export interface UnifiedModalProps {
   open: boolean;
@@ -9,15 +10,15 @@ export interface UnifiedModalProps {
   description?: string;
   children: React.ReactNode;
   footer?: React.ReactNode;
-  size?: 'sm' | 'md' | 'lg' | 'xl';
+  size?: "sm" | "md" | "lg" | "xl";
   dismissible?: boolean;
 }
 
-const SIZE_CLASSES: Record<NonNullable<UnifiedModalProps['size']>, string> = {
-  sm: 'max-w-md',
-  md: 'max-w-lg',
-  lg: 'max-w-2xl',
-  xl: 'max-w-4xl',
+const SIZE_CLASSES: Record<NonNullable<UnifiedModalProps["size"]>, string> = {
+  sm: "max-w-md",
+  md: "max-w-lg",
+  lg: "max-w-2xl",
+  xl: "max-w-4xl",
 };
 
 export function UnifiedModal({
@@ -27,7 +28,7 @@ export function UnifiedModal({
   description,
   children,
   footer,
-  size = 'md',
+  size = "md",
   dismissible = true,
 }: UnifiedModalProps) {
   const titleId = useId();
@@ -37,19 +38,22 @@ export function UnifiedModal({
 
   useEffect(() => {
     if (!open) return;
-    previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    previousFocusRef.current =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
     dialogRef.current?.focus();
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && dismissible) {
+      if (event.key === "Escape" && dismissible) {
         event.preventDefault();
         onClose();
       }
     };
 
-    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener("keydown", handleKeyDown);
     return () => {
-      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener("keydown", handleKeyDown);
       previousFocusRef.current?.focus();
     };
   }, [open, dismissible, onClose]);
@@ -67,16 +71,21 @@ export function UnifiedModal({
       <div
         ref={dialogRef}
         role="dialog"
+        data-unified-modal
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={description ? descriptionId : undefined}
         tabIndex={-1}
-        className={`flex max-h-[88dvh] w-full flex-col rounded-2xl border border-[#e2e8f0] bg-white text-slate-900 shadow-xl outline-none ${SIZE_CLASSES[size]}`}
+        className={`flex min-w-0 max-h-[88dvh] w-full flex-col wrap-anywhere rounded-2xl border border-[#e2e8f0] bg-white text-slate-900 shadow-xl outline-none ${SIZE_CLASSES[size]}`}
       >
         <div className="flex shrink-0 items-start justify-between gap-3 border-b border-[#e2e8f0] px-4 py-3.5 sm:px-5">
-          <div className="min-w-0">
-            <h2 id={titleId} className="text-base font-bold text-slate-900 sm:text-lg">{title}</h2>
-            {description ? <p id={descriptionId} className="mt-1 text-xs text-slate-600 sm:text-sm">{description}</p> : null}
+          <div className="min-w-0 flex-1 wrap-anywhere">
+            <h2
+              id={titleId}
+              className="text-base font-bold text-slate-900 sm:text-lg"
+            >
+              <BidiText text={title} />
+            </h2>
           </div>
           {dismissible ? (
             <button
@@ -89,14 +98,28 @@ export function UnifiedModal({
             </button>
           ) : null}
         </div>
-        <div data-scroll-region="modal" tabIndex={0} className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-4 py-4 sm:px-5">{children}</div>
+        <div
+          data-scroll-region="modal"
+          tabIndex={0}
+          className="min-h-0 min-w-0 flex-1 wrap-anywhere overflow-x-hidden overflow-y-auto overscroll-contain px-4 py-4 sm:px-5"
+        >
+          {description ? (
+            <p
+              id={descriptionId}
+              className="mb-3 text-xs text-slate-600 sm:text-sm"
+            >
+              <BidiText text={description} />
+            </p>
+          ) : null}
+          {children}
+        </div>
         {footer ? (
-          <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-[#e2e8f0] bg-[#f5f7fb]/60 px-4 py-3 sm:px-5">
+          <div className="flex min-w-0 shrink-0 flex-wrap items-center justify-end gap-2 [&_button]:min-h-11 [&_button]:min-w-11 [&_button]:max-w-full [&_button]:whitespace-normal [&_button]:wrap-anywhere border-t border-[#e2e8f0] bg-[#f5f7fb]/60 px-4 py-3 sm:px-5">
             {footer}
           </div>
         ) : null}
       </div>
     </div>,
-    document.body
+    document.body,
   );
 }
