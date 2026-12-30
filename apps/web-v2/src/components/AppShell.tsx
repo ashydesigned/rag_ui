@@ -1,3 +1,4 @@
+import { BidiText } from "@/components/ui/BidiText";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { ChatView } from "@/components/chat/ChatView";
@@ -191,24 +192,38 @@ export function AppShell({ chats }: { chats?: readonly RecentChat[] } = {}) {
             {userProfile.initials}
           </span>
           <div>
-            <p className="font-bold">{userProfile.name}</p>
-            <p className="text-sm text-slate-600">{userProfile.plan}</p>
+            <p className="font-bold">
+              <BidiText text={userProfile.name} />
+            </p>
+            <p className="text-sm text-slate-600">
+              <BidiText text={userProfile.plan} />
+            </p>
           </div>
         </div>
         <dl className="mt-5 space-y-3 text-sm">
-          <div className="flex justify-between gap-2">
-            <dt>{usageQuota.usageLabel}</dt>
+          <div className="flex flex-wrap justify-between gap-2">
+            <dt>
+              <BidiText text={usageQuota.usageLabel} />
+            </dt>
             <dd>
-              <bdi>{toPersianDigits(usageQuota.percent)}٪</bdi>
+              <BidiText text={toPersianDigits(usageQuota.percent) + "٪"} />
             </dd>
           </div>
-          <div className="flex justify-between gap-2">
-            <dt>{usageQuota.remainingLabel}</dt>
-            <dd>{usageQuota.remainingValue}</dd>
+          <div className="flex flex-wrap justify-between gap-2">
+            <dt>
+              <BidiText text={usageQuota.remainingLabel} />
+            </dt>
+            <dd>
+              <BidiText text={usageQuota.remainingValue} />
+            </dd>
           </div>
-          <div className="flex justify-between gap-2">
-            <dt>{usageQuota.renewLabel}</dt>
-            <dd>{usageQuota.renewDate}</dd>
+          <div className="flex flex-wrap justify-between gap-2">
+            <dt>
+              <BidiText text={usageQuota.renewLabel} />
+            </dt>
+            <dd>
+              <BidiText text={usageQuota.renewDate} />
+            </dd>
           </div>
         </dl>
       </UnifiedModal>
