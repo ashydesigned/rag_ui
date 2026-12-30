@@ -31,6 +31,12 @@ export function AppShell({ chats }: { chats?: readonly RecentChat[] } = {}) {
   const drawerMode = isMobile || focusMode;
   const chat = useChat();
   const mainRef = useRef<HTMLElement>(null);
+  const drawerOpener = useRef<HTMLElement | null>(null);
+  const drawerWasOpen = useRef(false);
+  const openMobile = (opener: HTMLButtonElement) => {
+    drawerOpener.current = opener;
+    setMobileOpen(true);
+  };
   const followLatest = useRef(true);
   const savedScroll = useRef(new Map<string, number>());
   const restoreScroll = useRef<number | null>(null);
@@ -87,6 +93,42 @@ export function AppShell({ chats }: { chats?: readonly RecentChat[] } = {}) {
     }
   };
   const closeMobile = useCallback(() => setMobileOpen(false), []);
+  useEffect(() => {
+    if (drawerMode && mobileOpen) {
+      drawerWasOpen.current = true;
+      // The drawer changes inert/visibility with a CSS transition. Focus
+      // only once it can actually receive it, including on touch devices.
+      let frame = 0;
+      const start = performance.now();
+      const focusDrawer = () => {
+        const target = document.querySelector<HTMLElement>(
+          "#app-sidebar [data-sidebar-toggle]",
+        );
+        if (
+          document
+            .getElementById("app-sidebar")
+            ?.contains(document.activeElement)
+        )
+          return;
+        target?.focus({ preventScroll: true });
+        if (
+          document.activeElement !== target &&
+          performance.now() - start < 450
+        )
+          frame = requestAnimationFrame(focusDrawer);
+      };
+      frame = requestAnimationFrame(focusDrawer);
+      return () => cancelAnimationFrame(frame);
+    } else if (drawerWasOpen.current) {
+      drawerWasOpen.current = false;
+      const frame = requestAnimationFrame(() => {
+        if (drawerOpener.current?.isConnected)
+          drawerOpener.current.focus({ preventScroll: true });
+      });
+      return () => cancelAnimationFrame(frame);
+    }
+    return undefined;
+  }, [drawerMode, mobileOpen]);
   const closeAccount = useCallback(() => setAccountOpen(false), []);
   useEffect(() => {
     if (!drawerMode || !mobileOpen || accountOpen) return;
@@ -95,8 +137,10 @@ export function AppShell({ chats }: { chats?: readonly RecentChat[] } = {}) {
         event.key === "Escape" &&
         !event.defaultPrevented &&
         !document.querySelector('[aria-modal="true"]')
-      )
+      ) {
+        event.preventDefault();
         closeMobile();
+      }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
@@ -160,7 +204,8 @@ export function AppShell({ chats }: { chats?: readonly RecentChat[] } = {}) {
           onToggleTheme={() =>
             setTheme((t) => (t === "dark" ? "light" : "dark"))
           }
-          onOpenSidebar={() => setMobileOpen(true)}
+          onOpenSidebar={openMobile}
+          sidebarOpen={drawerMode && mobileOpen}
           focusMode={focusMode}
           onToggleFocus={() => setFocusMode((value) => !value)}
           onOpenAccount={() => setAccountOpen(true)}
