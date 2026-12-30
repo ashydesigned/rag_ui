@@ -125,6 +125,7 @@ export function Sidebar({
 
   return (
     <aside
+      id="app-sidebar"
       aria-label="منوی اصلی"
       data-sidebar-mode={
         drawerMode ? "drawer" : collapsed ? "rail" : "expanded"
@@ -160,6 +161,7 @@ export function Sidebar({
         )}
         <button
           type="button"
+          data-sidebar-toggle
           aria-label={collapsed ? "باز کردن سایدبار" : "بستن سایدبار"}
           onClick={onToggle}
           className="w-11 h-11 shrink-0 rounded-xl grid place-items-center text-[var(--text-secondary)] hover:bg-[var(--bg-hover)]"
