@@ -101,6 +101,14 @@ export const userProfile: UserProfile = {
   initials: "م.ا",
 };
 
+export const profileEditGuide = {
+  title: "راهنمای ویرایش نام",
+  instructions:
+    "نام موردنظر برای نمایش در حساب و منوی کناری را وارد کنید. تغییرات در این نمونه فقط در همین نشست نمایش داده می‌شوند.",
+  example:
+    "برای نمونه، نام نمایشی «محمد احمدی» را به «محمد رضایی» تغییر دهید.",
+};
+
 export const usageQuota: UsageQuota = {
   percent: 35,
   planName: "پلن حرفه‌ای",
