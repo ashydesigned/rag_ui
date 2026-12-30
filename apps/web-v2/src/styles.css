@@ -204,6 +204,17 @@
     overscroll-behavior: none;
   }
 
+  /* Shared touch targets: labels keep compact checkbox visuals while their
+     actual hit area is at least 44×44 CSS pixels. */
+  [data-app-shell] button,
+  [data-unified-modal] button,
+  [data-app-shell] a[href],
+  [data-unified-modal] a[href] {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+    max-inline-size: 100%;
+  }
+
   /* Only long code blocks need a bounded, isolated scroll area. */
   pre {
     max-width: 100%;
