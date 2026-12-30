@@ -43,6 +43,8 @@ interface SidebarProps {
   chats?: readonly RecentChat[];
   profile?: UserProfile;
   onOpenAccount: () => void;
+  onOpenAssessment: () => void;
+  assessmentActive: boolean;
   activeChatId: string | null;
   onToggle: () => void;
   onNewChat: () => void;
@@ -57,6 +59,8 @@ export function Sidebar({
   chats = recentChats,
   profile = userProfile,
   onOpenAccount,
+  onOpenAssessment,
+  assessmentActive,
   activeChatId,
   onToggle,
   onNewChat,
@@ -116,8 +120,18 @@ export function Sidebar({
               <button
                 key={s.id}
                 type="button"
-                className="w-full h-11 ps-9 flex items-center rounded-xl text-[12.5px]
-                      text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] whitespace-nowrap truncate"
+                {...(s.id === "health-test"
+                  ? {
+                      onClick: () => {
+                        onOpenAssessment();
+                        closeCompactMenu();
+                      },
+                      "aria-current": assessmentActive
+                        ? ("page" as const)
+                        : undefined,
+                    }
+                  : {})}
+                className={`w-full h-11 ps-9 flex items-center rounded-xl text-[12.5px] text-[var(--text-secondary)] hover:bg-[var(--bg-hover)] whitespace-nowrap truncate ${s.id === "health-test" && assessmentActive ? "bg-[var(--accent-soft)] font-bold" : ""}`}
               >
                 <BidiText text={s.label} />
               </button>
