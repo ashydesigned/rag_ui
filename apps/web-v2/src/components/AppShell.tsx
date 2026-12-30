@@ -4,12 +4,14 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ChatView } from "@/components/chat/ChatView";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { TopBar } from "@/components/layout/TopBar";
+import { EditableSection } from "@/components/ui/EditableSection";
 import { UnifiedModal } from "@/components/ui/UnifiedModal";
 import { toPersianDigits } from "@/lib/format";
 import {
   topBarStats,
   weeklyActions,
   userProfile,
+  profileEditGuide,
   usageQuota,
   type RecentChat,
 } from "@/data/mock-data";
@@ -26,6 +28,7 @@ export function AppShell({ chats }: { chats?: readonly RecentChat[] } = {}) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [focusMode, setFocusMode] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
+  const [profile, setProfile] = useState(userProfile);
   const [priorityAdded, setPriorityAdded] = useState(false);
   const isMobile = useIsMobile();
   const drawerMode = isMobile || focusMode;
@@ -166,6 +169,7 @@ export function AppShell({ chats }: { chats?: readonly RecentChat[] } = {}) {
         focusMode={focusMode}
         {...(chats ? { chats } : {})}
         onOpenAccount={() => setAccountOpen(true)}
+        profile={profile}
         mobileOpen={mobileOpen}
         activeChatId={chat.activeChatId}
         onToggle={() => (drawerMode ? closeMobile() : toggleDesktopSidebar())}
@@ -232,20 +236,41 @@ export function AppShell({ chats }: { chats?: readonly RecentChat[] } = {}) {
         title="حساب کاربری"
         size="sm"
       >
-        <div className="flex items-center gap-3">
-          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[#e2e8f0] font-bold text-slate-900">
-            {userProfile.initials}
-          </span>
-          <div>
-            <p className="font-bold">
-              <BidiText text={userProfile.name} />
-            </p>
-            <p className="text-sm text-slate-600">
-              <BidiText text={userProfile.plan} />
-            </p>
+        <EditableSection
+          title="مشخصات حساب"
+          fields={[
+            {
+              id: "name",
+              label: "نام نمایشی",
+              kind: "text",
+              value: profile.name,
+              required: true,
+              maxLength: 80,
+            },
+          ]}
+          guide={profileEditGuide}
+          onSave={(fields) => {
+            const nameField = fields.find(
+              (field) => field.id === "name" && field.kind === "text",
+            );
+            if (!nameField || typeof nameField.value !== "string")
+              throw new Error("Invalid display name");
+            const name = nameField.value;
+            const initials = name
+              .split(/\s+/)
+              .slice(0, 2)
+              .map((word) => Array.from(word)[0])
+              .join(".");
+            setProfile((previous) => ({ ...previous, name, initials }));
+          }}
+        />
+        <dl className="mt-5 space-y-3 rounded-2xl border border-[#e2e8f0] p-3.5 text-sm">
+          <div className="flex flex-wrap justify-between gap-2">
+            <dt>پلن فعلی</dt>
+            <dd>
+              <BidiText text={profile.plan} />
+            </dd>
           </div>
-        </div>
-        <dl className="mt-5 space-y-3 text-sm">
           <div className="flex flex-wrap justify-between gap-2">
             <dt>
               <BidiText text={usageQuota.usageLabel} />
