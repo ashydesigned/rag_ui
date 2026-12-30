@@ -1,5 +1,5 @@
 import { Paperclip, Send, Shield } from "lucide-react";
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useState, type KeyboardEvent } from "react";
 
 import { iconMap } from "@/components/icons";
 import {
@@ -35,7 +35,6 @@ export function ChatView({
   onTogglePriority,
 }: ChatViewProps) {
   const [input, setInput] = useState("");
-  const boxRef = useRef<HTMLDivElement>(null);
   const started = messages.length > 0;
 
   const send = (text: string) => {
@@ -51,15 +50,11 @@ export function ChatView({
     }
   };
 
-  useEffect(() => {
-    boxRef.current?.scrollTo({ top: 1e9, behavior: "smooth" });
-  }, [messages, isTyping]);
-
   return (
-    <div className="flex-1 min-h-0 flex flex-col">
-      <div ref={boxRef} className="flex-1 overflow-y-auto">
+    <div className="flex flex-auto min-w-0 flex-col">
+      <div className="flex flex-auto min-w-0 flex-col">
         {!started ? (
-          <div className="min-h-full flex flex-col items-center justify-center text-center px-6 py-6 gap-1.5">
+          <div className="flex flex-auto flex-col items-center justify-center text-center px-6 py-6 gap-1.5">
             <span className="w-[74px] h-[74px] rounded-3xl bg-[var(--accent)] grid place-items-center mb-4 shadow-[0_18px_40px_-10px_var(--accent-glow)]">
               <Shield size={34} className="text-[var(--bg-app)]" />
             </span>
@@ -107,7 +102,7 @@ export function ChatView({
             </div>
           </div>
         ) : (
-          <div className="max-w-[820px] mx-auto p-5 flex flex-col gap-4">
+          <div className="w-full max-w-[820px] mx-auto p-5 flex flex-col gap-4">
             {messages.map((m) => {
               const isUser = m.role === "user";
               return (
@@ -122,7 +117,7 @@ export function ChatView({
                     {isUser ? userProfile.initials : <Shield size={15} />}
                   </span>
                   <div
-                    className={`min-w-0 px-4 py-3 rounded-[18px] text-[14px] leading-[1.9] whitespace-pre-wrap
+                    className={`min-w-0 px-4 py-3 rounded-[18px] text-[14px] leading-[1.9] whitespace-pre-wrap wrap-anywhere
                       ${
                         isUser
                           ? "bg-(image:--bubble-user-grad) text-black rounded-es-md shadow-md font-medium"
@@ -164,15 +159,15 @@ export function ChatView({
         )}
       </div>
 
-      <div className="shrink-0 px-4 pb-3.5 pt-2">
+      <div className="sticky bottom-0 z-20 shrink-0 bg-[var(--bg-app)] px-4 pb-3.5 pt-2">
         <div className="max-w-[820px] mx-auto">
-          <div className="flex gap-2 overflow-x-auto pb-2.5 no-scrollbar">
+          <div className="flex flex-wrap gap-2 pb-2.5">
             {suggestionChips.map((c) => (
               <button
                 key={c}
                 type="button"
                 onClick={() => send(c)}
-                className="shrink-0 px-3.5 py-1.5 rounded-full text-[12px] font-semibold text-[var(--text-secondary)]
+                className="max-w-full min-h-11 px-3.5 py-1.5 rounded-full text-[12px] font-semibold text-[var(--text-secondary)]
                   bg-[var(--bg-surface)] border border-[var(--border-subtle)] hover:border-[var(--accent)]
                   hover:text-[var(--text-primary)] transition-colors"
               >
@@ -186,18 +181,19 @@ export function ChatView({
           >
             <textarea
               rows={1}
+              data-scroll-region="prompt"
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={onKeyDown}
               placeholder={composer.placeholder}
               aria-label={composer.placeholder}
-              className="flex-1 min-w-0 bg-transparent outline-hidden resize-none text-[14px] leading-8 max-h-[120px] placeholder:text-[var(--text-muted)]"
+              className="flex-1 min-w-0 bg-transparent outline-hidden resize-none text-[14px] leading-8 min-h-8 max-h-[120px] field-sizing-content overflow-y-auto overscroll-y-contain placeholder:text-[var(--text-muted)]"
             />
             <button
               type="button"
               aria-label={composer.sendLabel}
               onClick={() => send(input)}
-              className="w-[42px] h-[42px] shrink-0 rounded-2xl bg-[var(--accent)] text-[var(--bg-app)] grid place-items-center hover:scale-105 transition-transform"
+              className="w-11 h-11 shrink-0 rounded-2xl bg-[var(--accent)] text-[var(--bg-app)] grid place-items-center hover:scale-105 transition-transform"
             >
               <Send size={18} className="rotate-180" />
             </button>
