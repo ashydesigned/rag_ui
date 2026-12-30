@@ -1,86 +1,61 @@
-import { ArrowUpCircle, Settings } from "lucide-react";
-import { useEffect, type RefObject } from "react";
-
+import type { RefObject } from "react";
 import type { UsageQuota } from "@/data/mock-data";
-import { toPersianDigits } from "@/lib/format";
+import { BidiText } from "@/components/ui/BidiText";
+import { Progress } from "@/components/ui/progress";
+import { UnifiedModal } from "@/components/ui/UnifiedModal";
 
 interface UsagePopoverProps {
   open: boolean;
   usage: UsageQuota;
-  /** Wrapper holding both the ring button and this popover; clicks inside it don't close. */
-  containerRef: RefObject<HTMLElement | null>;
+  /** Kept for previous callers; UnifiedModal handles focus and outside clicks. */
+  containerRef?: RefObject<HTMLElement | null>;
   onClose: () => void;
+  onManage?: () => void;
 }
 
-export function UsagePopover({ open, usage, containerRef, onClose }: UsagePopoverProps) {
-  useEffect(() => {
-    if (!open) return;
-    const onPointerDown = (event: PointerEvent) => {
-      if (!containerRef.current?.contains(event.target as Node)) onClose();
-    };
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-    document.addEventListener("pointerdown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("pointerdown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [open, containerRef, onClose]);
-
-  if (!open) return null;
-
-  const percent = `${toPersianDigits(usage.percent)}٪`;
-
+/** Compatibility entry point: usage details now use the one shared modal. */
+export function UsagePopover({
+  open,
+  usage,
+  onClose,
+  onManage,
+}: UsagePopoverProps) {
   return (
-    <div
-      role="dialog"
-      aria-label={usage.usageLabel}
-      className="absolute bottom-[calc(100%+10px)] start-2 w-[280px] z-50 p-4 rounded-2xl
-      bg-[var(--bg-surface)] border border-[var(--border-subtle)] shadow-2xl"
+    <UnifiedModal
+      open={open}
+      onClose={onClose}
+      title={usage.usageLabel}
+      size="sm"
+      footer={
+        onManage ? (
+          <button
+            type="button"
+            onClick={onManage}
+            className="min-h-11 min-w-11 rounded-xl bg-[#1d4ed8] px-4 text-sm font-bold text-white"
+          >
+            <BidiText text={usage.manageLabel} />
+          </button>
+        ) : undefined
+      }
     >
-      <div className="flex items-center gap-2.5 mb-3">
-        <span className="w-9 h-9 shrink-0 rounded-xl bg-[var(--accent-soft)] text-[var(--text-primary)] grid place-items-center">
-          <ArrowUpCircle size={18} />
-        </span>
-        <div className="min-w-0">
-          <p className="text-[13px] font-extrabold">{usage.planName}</p>
-          <p className="text-[10.5px] text-[var(--text-muted)]">
-            تمدید خودکار · {usage.renewDate}
-          </p>
-        </div>
-      </div>
-      <p className="text-[12px] text-[var(--text-secondary)]">مصرف اعتبار این ماه</p>
-      <div
-        role="progressbar"
-        aria-valuenow={usage.percent}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-label={usage.usageLabel}
-        className="h-2 my-2 rounded-full bg-[var(--bg-elevated)] overflow-hidden"
-      >
-        <div
-          className="h-full rounded-full bg-[var(--accent)] transition-all duration-1000"
-          style={{ width: `${usage.percent}%` }}
-        />
-      </div>
-      <div className="flex justify-between text-[12px] text-[var(--text-secondary)]">
+      <p className="font-bold">
+        <BidiText text={usage.planName} />
+      </p>
+      <p className="mt-1 text-sm text-slate-600">
+        <BidiText text={usage.renewLabel + " · " + usage.renewDate} />
+      </p>
+      <div className="mt-4 flex items-center justify-between gap-2 text-sm">
         <span>مصرف‌شده</span>
-        <b className="num">{percent}</b>
+        <BidiText text={usage.percent + "%"} />
       </div>
-      <div className="flex justify-between text-[12px] text-[var(--text-secondary)] mt-1">
-        <span>باقی‌مانده</span>
-        <b className="num text-[var(--text-primary)]">{usage.remainingValue}</b>
-      </div>
-      <button
-        type="button"
-        className="w-full mt-3.5 py-2.5 rounded-xl text-[13px] font-bold
-        bg-[var(--accent-soft)] text-[var(--text-primary)] border border-[var(--border-strong)]
-        hover:bg-[var(--accent)] hover:text-[var(--bg-app)] transition-colors flex items-center justify-center gap-2"
-      >
-        <Settings size={15} /> {usage.manageLabel}
-      </button>
-    </div>
+      <Progress
+        value={usage.percent}
+        aria-label={usage.usageLabel}
+        className="my-2"
+      />
+      <p className="text-sm text-slate-600">
+        <BidiText text={usage.remainingLabel + " · " + usage.remainingValue} />
+      </p>
+    </UnifiedModal>
   );
 }
