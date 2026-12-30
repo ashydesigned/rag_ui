@@ -1,6 +1,7 @@
-import React, { useId, useState } from 'react';
+import { BidiText } from "@/components/ui/BidiText";
+import React, { useId, useState } from "react";
 
-export type CurrencyUnit = 'toman' | 'rial';
+export type CurrencyUnit = "toman" | "rial";
 
 export interface CurrencyInputProps {
   label: string;
@@ -15,45 +16,78 @@ export interface CurrencyInputProps {
   quickChipsToman?: number[];
 }
 
-const PERSIAN_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
-const ARABIC_DIGITS = '٠١٢٣٤٥٦٧٨٩';
+const PERSIAN_DIGITS = "۰۱۲۳۴۵۶۷۸۹";
+const ARABIC_DIGITS = "٠١٢٣٤٥٦٧٨٩";
 
 function normalizeDigits(raw: string): string {
   return raw
     .replace(/[۰-۹]/g, (d) => String(PERSIAN_DIGITS.indexOf(d)))
     .replace(/[٠-٩]/g, (d) => String(ARABIC_DIGITS.indexOf(d)))
-    .replace(/[,٬،\s_]/g, '');
+    .replace(/[,٬،\s_]/g, "");
 }
 
 function formatFaNumber(value: number): string {
-  return new Intl.NumberFormat('fa-IR').format(value);
+  return new Intl.NumberFormat("fa-IR").format(value);
 }
 
-const ONES = ['', 'یک', 'دو', 'سه', 'چهار', 'پنج', 'شش', 'هفت', 'هشت', 'نه'];
-const TEENS = ['ده', 'یازده', 'دوازده', 'سیزده', 'چهارده', 'پانزده', 'شانزده', 'هفده', 'هجده', 'نوزده'];
-const TENS = ['', '', 'بیست', 'سی', 'چهل', 'پنجاه', 'شصت', 'هفتاد', 'هشتاد', 'نود'];
-const HUNDREDS = ['', 'صد', 'دویست', 'سیصد', 'چهارصد', 'پانصد', 'ششصد', 'هفتصد', 'هشتصد', 'نهصد'];
-const SCALES = ['', 'هزار', 'میلیون', 'میلیارد', 'هزار میلیارد'];
+const ONES = ["", "یک", "دو", "سه", "چهار", "پنج", "شش", "هفت", "هشت", "نه"];
+const TEENS = [
+  "ده",
+  "یازده",
+  "دوازده",
+  "سیزده",
+  "چهارده",
+  "پانزده",
+  "شانزده",
+  "هفده",
+  "هجده",
+  "نوزده",
+];
+const TENS = [
+  "",
+  "",
+  "بیست",
+  "سی",
+  "چهل",
+  "پنجاه",
+  "شصت",
+  "هفتاد",
+  "هشتاد",
+  "نود",
+];
+const HUNDREDS = [
+  "",
+  "صد",
+  "دویست",
+  "سیصد",
+  "چهارصد",
+  "پانصد",
+  "ششصد",
+  "هفتصد",
+  "هشتصد",
+  "نهصد",
+];
+const SCALES = ["", "هزار", "میلیون", "میلیارد", "هزار میلیارد"];
 
 function threeDigitsToWords(n: number): string {
   const parts: string[] = [];
   const h = Math.floor(n / 100);
   const rem = n % 100;
-  if (h > 0) parts.push(HUNDREDS[h]);
+  if (h > 0) parts.push(HUNDREDS[h] ?? "");
   if (rem >= 10 && rem < 20) {
-    parts.push(TEENS[rem - 10]);
+    parts.push(TEENS[rem - 10] ?? "");
   } else {
     const t = Math.floor(rem / 10);
     const o = rem % 10;
-    if (t > 0) parts.push(TENS[t]);
-    if (o > 0) parts.push(ONES[o]);
+    if (t > 0) parts.push(TENS[t] ?? "");
+    if (o > 0) parts.push(ONES[o] ?? "");
   }
-  return parts.join(' و ');
+  return parts.join(" و ");
 }
 
 export function numberToPersianWords(value: number): string {
-  if (!Number.isFinite(value) || value < 0) return '';
-  if (value === 0) return 'صفر';
+  if (!Number.isFinite(value) || value < 0) return "";
+  if (value === 0) return "صفر";
   const rounded = Math.floor(value);
   const chunks: string[] = [];
   let remaining = rounded;
@@ -69,15 +103,15 @@ export function numberToPersianWords(value: number): string {
     remaining = Math.floor(remaining / 1000);
     scaleIndex += 1;
   }
-  return chunks.join(' و ');
+  return chunks.join(" و ");
 }
 
 export function CurrencyInput({
   label,
   valueToman,
   onChangeToman,
-  defaultUnit = 'toman',
-  placeholder = 'مثلاً ۴۰٬۰۰۰٬۰۰۰',
+  defaultUnit = "toman",
+  placeholder = "مثلاً ۴۰٬۰۰۰٬۰۰۰",
   helperText,
   error,
   disabled = false,
@@ -89,40 +123,55 @@ export function CurrencyInput({
   const [unit, setUnit] = useState<CurrencyUnit>(defaultUnit);
   const [localError, setLocalError] = useState<string | null>(null);
 
-  const displayedNumber = valueToman === null ? null : unit === 'toman' ? valueToman : valueToman * 10;
-  const formattedDisplay = displayedNumber === null ? '' : formatFaNumber(displayedNumber);
+  const displayedNumber =
+    valueToman === null
+      ? null
+      : unit === "toman"
+        ? valueToman
+        : valueToman * 10;
+  const formattedDisplay =
+    displayedNumber === null ? "" : formatFaNumber(displayedNumber);
   const effectiveError = error || localError;
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const raw = event.target.value;
-    if (raw.trim() === '') {
+    if (raw.trim() === "") {
       setLocalError(null);
       onChangeToman(null);
       return;
     }
     const normalized = normalizeDigits(raw);
     if (!/^\d+$/.test(normalized)) {
-      setLocalError('فقط عدد وارد کنید و از نوشتن حروف یا نماد خودداری کنید.');
+      setLocalError("فقط عدد وارد کنید و از نوشتن حروف یا نماد خودداری کنید.");
       return;
     }
     const parsed = Number(normalized);
     if (!Number.isSafeInteger(parsed)) {
-      setLocalError('عدد واردشده بیش از حد مجاز است. مبلغ را دوباره بررسی کنید.');
+      setLocalError(
+        "عدد واردشده بیش از حد مجاز است. مبلغ را دوباره بررسی کنید.",
+      );
       return;
     }
     setLocalError(null);
-    onChangeToman(unit === 'toman' ? parsed : Math.floor(parsed / 10));
+    onChangeToman(unit === "toman" ? parsed : Math.floor(parsed / 10));
   };
 
   return (
-    <div dir="rtl" className="space-y-1.5">
-      <div className="flex items-center justify-between gap-2">
-        <label htmlFor={inputId} className="text-sm font-medium text-slate-800">
-          {label}
-          {required ? <span className="mr-1 text-[#1d4ed8]">*</span> : null}
+    <div dir="rtl" className="min-w-0 w-full space-y-1.5 wrap-anywhere">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <label
+          htmlFor={inputId}
+          className="min-w-0 text-sm font-medium text-slate-800"
+        >
+          <BidiText text={label} />
+          {required ? <span className="ms-1 text-[#1d4ed8]">*</span> : null}
         </label>
-        <div role="group" aria-label="انتخاب واحد پول" className="inline-flex rounded-xl border border-[#e2e8f0] bg-[#f5f7fb] p-0.5">
-          {(['toman', 'rial'] as const).map((option) => {
+        <div
+          role="group"
+          aria-label="انتخاب واحد پول"
+          className="inline-flex rounded-xl border border-[#e2e8f0] bg-[#f5f7fb] p-0.5"
+        >
+          {(["toman", "rial"] as const).map((option) => {
             const active = unit === option;
             return (
               <button
@@ -131,11 +180,13 @@ export function CurrencyInput({
                 disabled={disabled}
                 aria-pressed={active}
                 onClick={() => setUnit(option)}
-                className={`min-h-[34px] rounded-lg px-2.5 text-xs font-medium transition ${
-                  active ? 'bg-[#1d4ed8] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'
+                className={`min-h-11 min-w-11 rounded-lg px-2.5 text-xs font-medium transition ${
+                  active
+                    ? "bg-[#1d4ed8] text-white shadow-xs"
+                    : "text-slate-600 hover:text-slate-900"
                 }`}
               >
-                {option === 'toman' ? 'تومان' : 'ریال'}
+                {option === "toman" ? "تومان" : "ریال"}
               </button>
             );
           })}
@@ -158,19 +209,31 @@ export function CurrencyInput({
           dir="ltr"
         />
         <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-xs font-medium text-slate-500">
-          {unit === 'toman' ? 'تومان' : 'ریال'}
+          {unit === "toman" ? "تومان" : "ریال"}
         </span>
       </div>
 
       {displayedNumber !== null ? (
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
-          <span>{numberToPersianWords(displayedNumber)} {unit === 'toman' ? 'تومان' : 'ریال'}</span>
+          <span>
+            {numberToPersianWords(displayedNumber)}{" "}
+            {unit === "toman" ? "تومان" : "ریال"}
+          </span>
           <span className="text-slate-500">
-            معادل <bdi>{unit === 'toman' ? `${formatFaNumber(displayedNumber * 10)} ریال` : `${formatFaNumber(Math.floor(displayedNumber / 10))} تومان`}</bdi>
+            معادل{" "}
+            <BidiText
+              text={
+                unit === "toman"
+                  ? `${formatFaNumber(displayedNumber * 10)} ریال`
+                  : `${formatFaNumber(Math.floor(displayedNumber / 10))} تومان`
+              }
+            />
           </span>
         </div>
       ) : helperText ? (
-        <p className="text-xs text-slate-500">{helperText}</p>
+        <p className="text-xs text-slate-500">
+          <BidiText text={helperText} />
+        </p>
       ) : null}
 
       {quickChipsToman && quickChipsToman.length > 0 ? (
@@ -180,16 +243,27 @@ export function CurrencyInput({
               key={amount}
               type="button"
               disabled={disabled}
-              onClick={() => { setLocalError(null); onChangeToman(amount); }}
-              className="min-h-[36px] rounded-full border border-[#e2e8f0] bg-[#f5f7fb] px-3 text-xs font-medium text-slate-700 transition hover:border-[#1d4ed8] hover:text-[#1d4ed8]"
+              onClick={() => {
+                setLocalError(null);
+                onChangeToman(amount);
+              }}
+              className="min-h-11 min-w-11 rounded-full border border-[#e2e8f0] bg-[#f5f7fb] px-3 text-xs font-medium text-slate-700 transition hover:border-[#1d4ed8] hover:text-[#1d4ed8]"
             >
-              <bdi>{formatFaNumber(amount)}</bdi> تومان
+              <BidiText text={formatFaNumber(amount)} /> تومان
             </button>
           ))}
         </div>
       ) : null}
 
-      {effectiveError ? <p id={errorId} role="alert" className="text-xs font-medium text-[#be123c]">{effectiveError}</p> : null}
+      {effectiveError ? (
+        <p
+          id={errorId}
+          role="alert"
+          className="text-xs font-medium text-[#be123c]"
+        >
+          <BidiText text={effectiveError} />
+        </p>
+      ) : null}
     </div>
   );
 }
