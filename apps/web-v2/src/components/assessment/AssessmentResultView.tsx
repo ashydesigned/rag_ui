@@ -1,19 +1,28 @@
 import { ArrowRight } from "lucide-react";
 import { AssessmentAnalysisCard } from "@/components/assessment/AssessmentAnalysisCard";
-import { sampleAssessmentResult } from "@/data/mock-data";
+import { BidiText } from "@/components/ui/BidiText";
+import type { AssessmentEntry } from "@/data/mock-data";
 
 /** Only the completed-result preview; the assessment runner is a separate future screen. */
-export function AssessmentResultView({ onBack }: { onBack: () => void }) {
+export function AssessmentResultView({
+  entry,
+  onBack,
+}: {
+  entry: AssessmentEntry;
+  onBack: () => void;
+}) {
   return (
     <div
       data-assessment-view
       dir="rtl"
-      className="min-w-0 flex-1 bg-[#f5f7fb] px-3 py-4 text-slate-900 sm:px-6 sm:py-6"
+      className="min-w-0 flex-1 bg-[var(--p4-bg)] px-3 py-4 text-slate-900 sm:px-6 sm:py-6"
     >
       <div className="mx-auto w-full min-w-0 max-w-5xl">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <h1 className="text-xl font-extrabold wrap-anywhere">
-            نتیجهٔ آزمون سلامت مالی
+            <BidiText
+              text={`${entry.status === "completed" ? "نتیجهٔ" : "وضعیت"} ${entry.title}`}
+            />
           </h1>
           <button
             type="button"
@@ -24,7 +33,7 @@ export function AssessmentResultView({ onBack }: { onBack: () => void }) {
             بازگشت به گفت‌وگو
           </button>
         </div>
-        <AssessmentAnalysisCard result={sampleAssessmentResult} />
+        <AssessmentAnalysisCard result={entry.result} />
       </div>
     </div>
   );
