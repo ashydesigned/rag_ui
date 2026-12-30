@@ -1,6 +1,6 @@
 import { BidiText } from "@/components/ui/BidiText";
-import React, { useEffect, useId, useRef } from "react";
-import { createPortal } from "react-dom";
+import React, { useRef } from "react";
+import * as Dialog from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 
 export interface UnifiedModalProps {
@@ -31,95 +31,79 @@ export function UnifiedModal({
   size = "md",
   dismissible = true,
 }: UnifiedModalProps) {
-  const titleId = useId();
-  const descriptionId = useId();
-  const dialogRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
 
-  useEffect(() => {
-    if (!open) return;
-    previousFocusRef.current =
-      document.activeElement instanceof HTMLElement
-        ? document.activeElement
-        : null;
-    dialogRef.current?.focus();
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && dismissible) {
-        event.preventDefault();
-        onClose();
-      }
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => {
-      window.removeEventListener("keydown", handleKeyDown);
-      previousFocusRef.current?.focus();
-    };
-  }, [open, dismissible, onClose]);
-
-  if (!open) return null;
-
-  return createPortal(
-    <div
-      dir="rtl"
-      className="fixed inset-0 z-[60] overscroll-none flex items-center justify-center bg-slate-900/45 p-3 sm:p-4"
-      onMouseDown={(event) => {
-        if (dismissible && event.target === event.currentTarget) onClose();
+  return (
+    <Dialog.Root
+      open={open}
+      onOpenChange={(next) => {
+        if (!next && dismissible) onClose();
       }}
     >
-      <div
-        ref={dialogRef}
-        role="dialog"
-        data-unified-modal
-        aria-modal="true"
-        aria-labelledby={titleId}
-        aria-describedby={description ? descriptionId : undefined}
-        tabIndex={-1}
-        className={`flex min-w-0 max-h-[88dvh] w-full flex-col wrap-anywhere rounded-2xl border border-[#e2e8f0] bg-white text-slate-900 shadow-xl outline-none ${SIZE_CLASSES[size]}`}
-      >
-        <div className="flex shrink-0 items-start justify-between gap-3 border-b border-[#e2e8f0] px-4 py-3.5 sm:px-5">
-          <div className="min-w-0 flex-1 wrap-anywhere">
-            <h2
-              id={titleId}
-              className="text-base font-bold text-slate-900 sm:text-lg"
-            >
-              <BidiText text={title} />
-            </h2>
-          </div>
-          {dismissible ? (
-            <button
-              type="button"
-              onClick={onClose}
-              aria-label="بستن پنجره"
-              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-slate-500 transition hover:bg-[#f5f7fb] hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-[#1d4ed8]"
-            >
-              <X className="h-5 w-5" strokeWidth={1.85} />
-            </button>
-          ) : null}
-        </div>
-        <div
-          data-scroll-region="modal"
-          tabIndex={0}
-          className="min-h-0 min-w-0 flex-1 wrap-anywhere overflow-x-hidden overflow-y-auto overscroll-contain px-4 py-4 sm:px-5"
+      <Dialog.Portal>
+        <Dialog.Overlay
+          data-modal-overlay
+          className="fixed inset-0 z-[60] bg-slate-900/45 overscroll-none"
+        />
+        <Dialog.Content
+          data-unified-modal
+          aria-modal="true"
+          {...(!description ? { "aria-describedby": undefined } : {})}
+          onOpenAutoFocus={() => {
+            previousFocusRef.current =
+              document.activeElement instanceof HTMLElement
+                ? document.activeElement
+                : null;
+          }}
+          onCloseAutoFocus={(event) => {
+            event.preventDefault();
+            const previous = previousFocusRef.current;
+            if (previous?.isConnected) previous.focus({ preventScroll: true });
+          }}
+          onEscapeKeyDown={(event) => {
+            if (!dismissible) event.preventDefault();
+          }}
+          onPointerDownOutside={(event) => {
+            if (!dismissible) event.preventDefault();
+          }}
+          className={`fixed top-1/2 left-1/2 z-[60] -translate-x-1/2 -translate-y-1/2 flex min-w-0 max-h-[88dvh] w-[calc(100%_-_24px)] sm:w-[calc(100%_-_32px)] flex-col wrap-anywhere overflow-clip rounded-2xl border border-[#e2e8f0] bg-white text-slate-900 shadow-xl outline-none ${SIZE_CLASSES[size]}`}
+          dir="rtl"
         >
-          {description ? (
-            <p
-              id={descriptionId}
-              className="mb-3 text-xs text-slate-600 sm:text-sm"
-            >
-              <BidiText text={description} />
-            </p>
-          ) : null}
-          {children}
-        </div>
-        {footer ? (
-          <div className="flex min-w-0 shrink-0 flex-wrap items-center justify-end gap-2 [&_button]:min-h-11 [&_button]:min-w-11 [&_button]:max-w-full [&_button]:whitespace-normal [&_button]:wrap-anywhere border-t border-[#e2e8f0] bg-[#f5f7fb]/60 px-4 py-3 sm:px-5">
-            {footer}
+          <div className="flex shrink-0 items-start justify-between gap-3 border-b border-[#e2e8f0] px-4 py-3.5 sm:px-5">
+            <div className="min-w-0 flex-1 wrap-anywhere">
+              <Dialog.Title className="text-base font-bold text-slate-900 sm:text-lg">
+                <BidiText text={title} />
+              </Dialog.Title>
+            </div>
+            {dismissible ? (
+              <Dialog.Close
+                type="button"
+                aria-label="بستن پنجره"
+                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-slate-500 transition hover:bg-[#f5f7fb] hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-[#1d4ed8]"
+              >
+                <X className="h-5 w-5" strokeWidth={1.85} />
+              </Dialog.Close>
+            ) : null}
           </div>
-        ) : null}
-      </div>
-    </div>,
-    document.body,
+          <div
+            data-scroll-region="modal"
+            tabIndex={0}
+            className="min-h-0 min-w-0 flex-1 wrap-anywhere overflow-x-hidden overflow-y-auto overscroll-contain px-4 py-4 sm:px-5"
+          >
+            {description ? (
+              <Dialog.Description className="mb-3 text-xs text-slate-600 sm:text-sm">
+                <BidiText text={description} />
+              </Dialog.Description>
+            ) : null}
+            {children}
+          </div>
+          {footer ? (
+            <div className="flex min-w-0 shrink-0 flex-wrap items-center justify-end gap-2 [&_button]:min-h-11 [&_button]:min-w-11 [&_button]:max-w-full [&_button]:whitespace-normal [&_button]:wrap-anywhere border-t border-[#e2e8f0] bg-[#f5f7fb]/60 px-4 py-3 sm:px-5">
+              {footer}
+            </div>
+          ) : null}
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }
