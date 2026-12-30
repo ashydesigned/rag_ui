@@ -305,3 +305,45 @@ export const composer = {
   disclaimer: "پاسخ‌ها جنبهٔ آموزشی دارند و جایگزین مشاورهٔ مالی تخصصی نیستند.",
   typingLabel: "دستیار در حال نوشتن است",
 };
+
+/** A fabricated completed assessment solely for the result-layout preview.
+ * Scores, axis definitions and report are not the final assessment formula. */
+export interface AssessmentResult {
+  title: string;
+  sample: boolean;
+  score: number;
+  axes: readonly { id: string; label: string; shortLabel: string; score: number }[];
+  summary: string;
+  report: readonly { id: string; heading: string; items: readonly string[] }[];
+}
+
+export const sampleAssessmentResult: AssessmentResult = {
+  title: "ارزیابی سلامت مالی",
+  sample: true,
+  score: 70,
+  axes: [
+    { id: "cash", label: "جریان نقد", shortLabel: "جریان نقد", score: 78 },
+    { id: "emergency", label: "صندوق اضطراری", shortLabel: "صندوق", score: 50 },
+    { id: "debt", label: "مدیریت بدهی", shortLabel: "بدهی", score: 66 },
+    { id: "budget", label: "بودجه‌بندی", shortLabel: "بودجه", score: 84 },
+    { id: "saving", label: "پس‌انداز", shortLabel: "پس‌انداز", score: 72 },
+    { id: "risk", label: "مدیریت ریسک", shortLabel: "ریسک", score: 70 },
+  ],
+  summary: "در این نتیجهٔ نمونه، بودجه‌بندی قوی‌ترین محور است و صندوق اضطراری بیشترین فاصله را با سایر محورهای ارزیابی دارد.",
+  report: [
+    { id: "strengths", heading: "نقاط قوت", items: [
+      "بودجه‌بندی: ثبت و دسته‌بندی هزینه‌ها در پاسخ‌های نمونه منظم است.",
+      "جریان نقد: برآورد درآمد و هزینه در دادهٔ نمونه شفاف است.",
+      "پس‌انداز: هدف مشخص در پاسخ‌های نمونه تعریف شده است.",
+    ] },
+    { id: "improvements", heading: "موارد قابل اصلاح", items: [
+      "صندوق اضطراری: پاسخ نمونه نشان می‌دهد پوشش هزینه‌های پیش‌بینی‌نشده هنوز کامل نیست.",
+      "بدهی: فهرست تعهدهای مالی همراه با سررسیدها نیاز به تکمیل دارد.",
+      "ریسک: وضعیت پوشش بیمه و هزینه‌های غیرمنتظره باید در ارزیابی بعدی روشن شود.",
+    ] },
+    { id: "next", heading: "گام پیشنهادی در نمونه", items: [
+      "مشخص کردن میزان هزینه‌های ضروری ماهانه در کاربرگ مربوطه.",
+      "تکمیل اطلاعات صندوق اضطراری و مرور دوبارهٔ نتیجه پس از ثبت تغییرات.",
+    ] },
+  ],
+};
