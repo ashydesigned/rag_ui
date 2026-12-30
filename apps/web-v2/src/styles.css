@@ -8,29 +8,12 @@
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
+@import "./styles/phase4-tokens.css";
 
 @custom-variant dark (&:is(.dark *));
 
-/*
- * Design system definition.
- *
- * The design lives in this file: oklch color tokens on the shadcn variables
- * (--background, --foreground, --primary, --secondary, --muted, --accent, ...) plus
- * new tokens as needed, font tokens, and custom styles and animations.
- * --popover colours dropdown, select, menu and popover panels and follows --card;
- * --accent colours their highlighted item.
- *
- * The @theme inline block maps CSS custom properties to Tailwind utility
- * classes (e.g. --color-primary -> bg-primary, text-primary).
- *
- * The :root and .dark blocks define the actual color values using oklch.
- * All colors MUST use oklch format.
- *
- * To add a new semantic color:
- * 1. Add the variable to :root (light value) and .dark (dark value)
- * 2. Register it in @theme inline as --color-<name>: var(--<name>)
- */
-
+/* Phase 4 is light-only. Semantic aliases below use the approved palette
+ * in styles/phase4-tokens.css; there is no alternate dark palette. */
 @theme inline {
   --font-sans: "Vazirmatn", ui-sans-serif, system-ui, sans-serif;
   --color-app: var(--bg-app);
@@ -88,31 +71,27 @@
   --color-sidebar-ring: var(--sidebar-ring);
 }
 
-/*
- * Monochrome theme. These semantic variables are the only place colour values live;
- * components reference them through var(--...) or the utilities mapped above.
- */
-:root,
-.light {
+:root {
+  color-scheme: light;
   --radius: 0.75rem;
 
-  --bg-app: #ffffff;
-  --bg-surface: #ffffff;
-  --bg-elevated: #f5f5f5;
-  --bg-hover: #efefef;
-  --bg-active: #e8e8e8;
-  --text-primary: #111111;
-  --text-secondary: #444444;
-  --text-muted: #8a8a8a;
-  --border-subtle: #e5e5e5;
-  --border-strong: #d4d4d4;
-  --accent: #171717;
-  --accent-contrast: #ffffff;
-  --accent-soft: rgba(0, 0, 0, 0.05);
-  --accent-glow: rgba(0, 0, 0, 0.15);
-  --bubble-user-grad: linear-gradient(135deg, #e5e5e5, #9ca3af);
-  --backdrop: rgb(0 0 0 / 0.45);
-  --shadow-pop: 0 18px 48px -12px rgb(0 0 0 / 0.22);
+  --bg-app: var(--p4-bg);
+  --bg-surface: var(--p4-surface);
+  --bg-elevated: var(--p4-surface);
+  --bg-hover: #eff6ff;
+  --bg-active: #dbeafe;
+  --text-primary: var(--p4-text);
+  --text-secondary: var(--p4-text-muted);
+  --text-muted: var(--p4-text-muted);
+  --border-subtle: var(--p4-border);
+  --border-strong: #cbd5e1;
+  --accent: var(--p4-primary);
+  --accent-contrast: var(--p4-surface);
+  --accent-soft: #eff6ff;
+  --accent-glow: rgb(29 78 216 / 0.15);
+  --bubble-user-grad: linear-gradient(135deg, #eff6ff, #dbeafe);
+  --backdrop: rgb(15 23 42 / 0.45);
+  --shadow-pop: 0 18px 48px -12px rgb(15 23 42 / 0.16);
 
   /* shadcn tokens follow the semantic variables */
   --background: var(--bg-app);
@@ -127,14 +106,14 @@
   --secondary-foreground: var(--text-primary);
   --muted: var(--bg-hover);
   --muted-foreground: var(--text-secondary);
-  --destructive: var(--text-primary);
+  --destructive: var(--p4-danger);
   --destructive-foreground: var(--bg-app);
   --border: var(--border-subtle);
   --input: var(--border-strong);
-  --ring: var(--text-muted);
-  --chart-1: var(--text-primary);
-  --chart-2: var(--text-secondary);
-  --chart-3: var(--text-muted);
+  --ring: var(--p4-primary);
+  --chart-1: var(--p4-primary);
+  --chart-2: var(--p4-success);
+  --chart-3: var(--p4-amber);
   --chart-4: var(--border-strong);
   --chart-5: var(--border-subtle);
   --sidebar: var(--bg-surface);
@@ -144,28 +123,7 @@
   --sidebar-accent: var(--bg-hover);
   --sidebar-accent-foreground: var(--text-primary);
   --sidebar-border: var(--border-subtle);
-  --sidebar-ring: var(--text-muted);
-}
-
-.dark {
-  color-scheme: dark;
-  --bg-app: #000000;
-  --bg-surface: #0e0e0e;
-  --bg-elevated: #161616;
-  --bg-hover: #1a1a1a;
-  --bg-active: #1d1d1d;
-  --text-primary: #f7f7f7;
-  --text-secondary: #c9c9c9;
-  --text-muted: #8a8a8a;
-  --border-subtle: #262626;
-  --border-strong: #3a3a3a;
-  --accent: #e5e5e5;
-  --accent-contrast: #000000;
-  --accent-soft: rgba(255, 255, 255, 0.06);
-  --accent-glow: rgba(255, 255, 255, 0.18);
-  --bubble-user-grad: linear-gradient(135deg, #e5e5e5, #9ca3af);
-  --backdrop: rgb(0 0 0 / 0.7);
-  --shadow-pop: 0 18px 48px -12px rgb(0 0 0 / 0.9);
+  --sidebar-ring: var(--p4-primary);
 }
 
 @layer base {
@@ -223,12 +181,17 @@
     overscroll-behavior: contain;
   }
 
+  /* Apply the same approved stroke to existing and future Lucide icons. */
+  svg.lucide {
+    stroke-width: 1.85;
+  }
+
   button {
     cursor: pointer;
   }
 
   :focus-visible {
-    outline: 2px solid var(--text-secondary);
+    outline: 2px solid var(--p4-primary);
     outline-offset: 2px;
   }
 }
