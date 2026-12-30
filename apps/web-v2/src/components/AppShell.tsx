@@ -1,21 +1,33 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { ChatView } from "@/components/chat/ChatView";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { TopBar } from "@/components/layout/TopBar";
-import { topBarStats, weeklyActions } from "@/data/mock-data";
+import { UnifiedModal } from "@/components/ui/UnifiedModal";
+import { toPersianDigits } from "@/lib/format";
+import {
+  topBarStats,
+  weeklyActions,
+  userProfile,
+  usageQuota,
+  type RecentChat,
+} from "@/data/mock-data";
 import { useChat } from "@/hooks/use-chat";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 type Theme = "dark" | "light";
+export const SIDEBAR_PREFERENCE_KEY = "rag-ui.sidebar.collapsed";
 
 /** Top-level shell: owns shared state and the only main vertical scroll region. */
-export function AppShell() {
+export function AppShell({ chats }: { chats?: readonly RecentChat[] } = {}) {
   const [theme, setTheme] = useState<Theme>("dark");
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [focusMode, setFocusMode] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
   const [priorityAdded, setPriorityAdded] = useState(false);
   const isMobile = useIsMobile();
+  const drawerMode = isMobile || focusMode;
   const chat = useChat();
   const mainRef = useRef<HTMLElement>(null);
   const followLatest = useRef(true);
@@ -46,7 +58,8 @@ export function AppShell() {
   const handleMainScroll = () => {
     const main = mainRef.current;
     if (main) {
-      followLatest.current = main.scrollHeight - main.clientHeight - main.scrollTop <= 32;
+      followLatest.current =
+        main.scrollHeight - main.clientHeight - main.scrollTop <= 32;
     }
   };
 
@@ -55,23 +68,62 @@ export function AppShell() {
     document.documentElement.classList.toggle("light", theme === "light");
   }, [theme]);
 
-  const closeMobile = () => setMobileOpen(false);
+  // Read after hydration; mobile and focus mode never overwrite the desktop choice.
+  useEffect(() => {
+    try {
+      setCollapsed(localStorage.getItem(SIDEBAR_PREFERENCE_KEY) === "true");
+    } catch {
+      /* storage can be blocked by browser privacy settings */
+    }
+  }, []);
+  const toggleDesktopSidebar = () => {
+    const next = !collapsed;
+    setCollapsed(next);
+    try {
+      localStorage.setItem(SIDEBAR_PREFERENCE_KEY, String(next));
+    } catch {
+      /* session still works */
+    }
+  };
+  const closeMobile = useCallback(() => setMobileOpen(false), []);
+  const closeAccount = useCallback(() => setAccountOpen(false), []);
+  useEffect(() => {
+    if (!drawerMode || !mobileOpen || accountOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (
+        event.key === "Escape" &&
+        !event.defaultPrevented &&
+        !document.querySelector('[aria-modal="true"]')
+      )
+        closeMobile();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [drawerMode, mobileOpen, accountOpen, closeMobile]);
 
   return (
-    <div dir="rtl" data-app-shell className="h-dvh w-full flex overflow-clip">
+    <div
+      dir="rtl"
+      data-app-shell
+      data-focus-mode={focusMode}
+      className="h-dvh w-full flex overflow-clip"
+    >
       <div
         aria-hidden="true"
-        className={`fixed inset-0 z-40 bg-black/60 min-[1025px]:hidden transition-opacity duration-300 motion-reduce:transition-none ${
+        className={`fixed inset-0 z-40 bg-black/60 ${focusMode ? "" : "min-[1025px]:hidden"} transition-opacity duration-300 motion-reduce:transition-none ${
           mobileOpen ? "opacity-100" : "opacity-0 pointer-events-none"
         }`}
         onClick={closeMobile}
       />
       <Sidebar
-        rail={collapsed && !isMobile}
+        rail={collapsed && !drawerMode}
+        drawerMode={drawerMode}
+        focusMode={focusMode}
+        {...(chats ? { chats } : {})}
+        onOpenAccount={() => setAccountOpen(true)}
         mobileOpen={mobileOpen}
         activeChatId={chat.activeChatId}
-        onToggle={() => (isMobile ? closeMobile() : setCollapsed((v) => !v))}
-        onCloseMobile={closeMobile}
+        onToggle={() => (drawerMode ? closeMobile() : toggleDesktopSidebar())}
         onNewChat={() => {
           rememberScroll();
           restoreScroll.current = null;
@@ -90,6 +142,7 @@ export function AppShell() {
       <main
         ref={mainRef}
         data-scroll-region="main"
+        inert={drawerMode && mobileOpen}
         aria-label="محتوای اصلی"
         tabIndex={0}
         onScroll={handleMainScroll}
@@ -97,11 +150,19 @@ export function AppShell() {
       >
         <TopBar
           stats={topBarStats}
-          weeklyDone={Math.min(weeklyActions.done + (priorityAdded ? 1 : 0), weeklyActions.total)}
+          weeklyDone={Math.min(
+            weeklyActions.done + (priorityAdded ? 1 : 0),
+            weeklyActions.total,
+          )}
           weeklyTotal={weeklyActions.total}
           theme={theme}
-          onToggleTheme={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
+          onToggleTheme={() =>
+            setTheme((t) => (t === "dark" ? "light" : "dark"))
+          }
           onOpenSidebar={() => setMobileOpen(true)}
+          focusMode={focusMode}
+          onToggleFocus={() => setFocusMode((value) => !value)}
+          onOpenAccount={() => setAccountOpen(true)}
         />
         <ChatView
           messages={chat.messages}
@@ -119,6 +180,38 @@ export function AppShell() {
           onTogglePriority={() => setPriorityAdded((v) => !v)}
         />
       </main>
+      <UnifiedModal
+        open={accountOpen}
+        onClose={closeAccount}
+        title="حساب کاربری"
+        size="sm"
+      >
+        <div className="flex items-center gap-3">
+          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[#e2e8f0] font-bold text-slate-900">
+            {userProfile.initials}
+          </span>
+          <div>
+            <p className="font-bold">{userProfile.name}</p>
+            <p className="text-sm text-slate-600">{userProfile.plan}</p>
+          </div>
+        </div>
+        <dl className="mt-5 space-y-3 text-sm">
+          <div className="flex justify-between gap-2">
+            <dt>{usageQuota.usageLabel}</dt>
+            <dd>
+              <bdi>{toPersianDigits(usageQuota.percent)}٪</bdi>
+            </dd>
+          </div>
+          <div className="flex justify-between gap-2">
+            <dt>{usageQuota.remainingLabel}</dt>
+            <dd>{usageQuota.remainingValue}</dd>
+          </div>
+          <div className="flex justify-between gap-2">
+            <dt>{usageQuota.renewLabel}</dt>
+            <dd>{usageQuota.renewDate}</dd>
+          </div>
+        </dl>
+      </UnifiedModal>
     </div>
   );
 }
