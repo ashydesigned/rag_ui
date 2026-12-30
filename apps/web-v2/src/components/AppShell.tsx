@@ -1,6 +1,7 @@
 import { BidiText } from "@/components/ui/BidiText";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { AssessmentResultView } from "@/components/assessment/AssessmentResultView";
 import { ChatView } from "@/components/chat/ChatView";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { TopBar } from "@/components/layout/TopBar";
@@ -30,6 +31,8 @@ export function AppShell({ chats }: { chats?: readonly RecentChat[] } = {}) {
   const [accountOpen, setAccountOpen] = useState(false);
   const [profile, setProfile] = useState(userProfile);
   const [priorityAdded, setPriorityAdded] = useState(false);
+  const [view, setView] = useState<"chat" | "assessment">("chat");
+  const assessmentReturnScroll = useRef(0);
   const isMobile = useIsMobile();
   const drawerMode = isMobile || focusMode;
   const chat = useChat();
@@ -48,7 +51,7 @@ export function AppShell({ chats }: { chats?: readonly RecentChat[] } = {}) {
   // away from older messages when a reply arrives.
   useEffect(() => {
     const main = mainRef.current;
-    if (!main) return;
+    if (!main || view !== "chat") return;
     if (restoreScroll.current !== null) {
       main.scrollTop = restoreScroll.current;
       restoreScroll.current = null;
@@ -57,15 +60,32 @@ export function AppShell({ chats }: { chats?: readonly RecentChat[] } = {}) {
     } else if (followLatest.current) {
       main.scrollTop = main.scrollHeight;
     }
-  }, [chat.activeChatId, chat.messages, chat.isTyping]);
+  }, [chat.activeChatId, chat.messages, chat.isTyping, view]);
 
   const rememberScroll = () => {
-    if (chat.activeChatId && mainRef.current) {
+    if (view === "chat" && chat.activeChatId && mainRef.current) {
       savedScroll.current.set(chat.activeChatId, mainRef.current.scrollTop);
     }
   };
 
+  const openAssessment = () => {
+    if (view === "assessment") return;
+    rememberScroll();
+    assessmentReturnScroll.current = mainRef.current?.scrollTop ?? 0;
+    setView("assessment");
+  };
+  const returnToChat = () => {
+    if (view === "assessment") {
+      restoreScroll.current = assessmentReturnScroll.current;
+      setView("chat");
+    }
+  };
+  useEffect(() => {
+    if (view === "assessment" && mainRef.current) mainRef.current.scrollTop = 0;
+  }, [view]);
+
   const handleMainScroll = () => {
+    if (view !== "chat") return;
     const main = mainRef.current;
     if (main) {
       followLatest.current =
@@ -170,6 +190,8 @@ export function AppShell({ chats }: { chats?: readonly RecentChat[] } = {}) {
         {...(chats ? { chats } : {})}
         onOpenAccount={() => setAccountOpen(true)}
         profile={profile}
+        onOpenAssessment={openAssessment}
+        assessmentActive={view === "assessment"}
         mobileOpen={mobileOpen}
         activeChatId={chat.activeChatId}
         onToggle={() => (drawerMode ? closeMobile() : toggleDesktopSidebar())}
@@ -177,12 +199,17 @@ export function AppShell({ chats }: { chats?: readonly RecentChat[] } = {}) {
           rememberScroll();
           restoreScroll.current = null;
           followLatest.current = true;
+          setView("chat");
           chat.reset();
           setPriorityAdded(false);
         }}
         onOpenChat={(chatId) => {
-          if (chat.activeChatId === chatId) return;
+          if (chat.activeChatId === chatId) {
+            returnToChat();
+            return;
+          }
           rememberScroll();
+          setView("chat");
           restoreScroll.current = savedScroll.current.get(chatId) ?? null;
           followLatest.current = restoreScroll.current === null;
           chat.openChat(chatId);
@@ -198,7 +225,7 @@ export function AppShell({ chats }: { chats?: readonly RecentChat[] } = {}) {
         className="flex min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto overscroll-y-contain no-scrollbar"
       >
         <TopBar
-          stats={topBarStats}
+          stats={view === "assessment" ? [] : topBarStats}
           weeklyDone={Math.min(
             weeklyActions.done + (priorityAdded ? 1 : 0),
             weeklyActions.total,
@@ -214,21 +241,29 @@ export function AppShell({ chats }: { chats?: readonly RecentChat[] } = {}) {
           onToggleFocus={() => setFocusMode((value) => !value)}
           onOpenAccount={() => setAccountOpen(true)}
         />
-        <ChatView
-          messages={chat.messages}
-          isTyping={chat.isTyping}
-          debtChoices={chat.debtChoices}
-          priorityAdded={priorityAdded}
-          onSend={(text) => {
-            followLatest.current = true;
-            chat.send(text);
-          }}
-          onChooseDebt={(messageId, optionId) => {
-            followLatest.current = true;
-            chat.chooseDebt(messageId, optionId);
-          }}
-          onTogglePriority={() => setPriorityAdded((v) => !v)}
-        />
+        {view === "assessment" && (
+          <AssessmentResultView onBack={returnToChat} />
+        )}
+        <div
+          className={view === "chat" ? "contents" : "hidden"}
+          aria-hidden={view !== "chat"}
+        >
+          <ChatView
+            messages={chat.messages}
+            isTyping={chat.isTyping}
+            debtChoices={chat.debtChoices}
+            priorityAdded={priorityAdded}
+            onSend={(text) => {
+              followLatest.current = true;
+              chat.send(text);
+            }}
+            onChooseDebt={(messageId, optionId) => {
+              followLatest.current = true;
+              chat.chooseDebt(messageId, optionId);
+            }}
+            onTogglePriority={() => setPriorityAdded((v) => !v)}
+          />
+        </div>
       </main>
       <UnifiedModal
         open={accountOpen}
